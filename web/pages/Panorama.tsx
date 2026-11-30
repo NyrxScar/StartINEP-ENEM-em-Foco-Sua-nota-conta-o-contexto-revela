@@ -1,5 +1,5 @@
 /**
- * Panorama ENEM — o que cada edicao efetivamente publica.
+ * Panorama ENEM — o que cada edição efetivamente publica.
  *
  * Esta secao responde a pergunta que causa quase toda a frustracao com dados do
  * ENEM: "por que esse recorte funciona em um ano e nao no outro?". As edicoes
@@ -32,12 +32,12 @@ function Suporte({ suportada }: { suportada: boolean }) {
   return suportada ? (
     <span className="inline-flex items-center gap-1.5 text-coorte">
       <CircleCheck size={15} aria-hidden="true" strokeWidth={2} />
-      <span className="text-xs text-ink-80">disponivel</span>
+      <span className="text-xs text-ink-80">disponível</span>
     </span>
   ) : (
     <span className="inline-flex items-center gap-1.5 text-ink-40">
       <CircleMinus size={15} aria-hidden="true" strokeWidth={2} />
-      <span className="text-xs text-ink-60">nao publicado</span>
+      <span className="text-xs text-ink-60">não publicado</span>
     </span>
   );
 }
@@ -50,7 +50,7 @@ function CartaoEdicao({ info }: { info: InfoEdicao }) {
       : null;
 
   return (
-    <div className="rounded-[4px] border border-line bg-surface p-5">
+    <div className="rounded-[var(--radius-controle)] border border-line bg-surface p-5">
       <div className="flex items-baseline justify-between gap-3">
         <p className="numerico font-display text-[28px] leading-none text-ink">
           {FORMATO_EDICAO.format(info.edicao)}
@@ -68,7 +68,7 @@ function CartaoEdicao({ info }: { info: InfoEdicao }) {
 
       <dl className="mt-4 space-y-2 text-xs">
         <div className="flex justify-between gap-3">
-          <dt className="text-ink-60">Recortes disponiveis</dt>
+          <dt className="text-ink-60">Recortes disponíveis</dt>
           <dd className="numerico font-medium text-ink">
             {capacidade.dimensoes_suportadas.length} de {TODAS_DIMENSOES.length}
           </dd>
@@ -81,15 +81,15 @@ function CartaoEdicao({ info }: { info: InfoEdicao }) {
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-ink-60">Carga</dt>
-          <dd className="text-right text-ink-80">{dataCarga ?? 'nao informada'}</dd>
+          <dd className="text-right text-ink-80">{dataCarga ?? 'não informada'}</dd>
         </div>
       </dl>
 
       {!capacidade.perfil_combinavel_com_notas && (
         <p className="mt-3 border-t border-line pt-3 text-xs leading-relaxed text-ink-60">
-          Perfil socioeconomico e notas foram publicados em arquivos que nao podem ser
+          Perfil socioeconomico e notas foram publicados em arquivos que não podem ser
           ligados pessoa por pessoa, entao recortes de renda, cor/raca e escolaridade
-          ficam fora da analise de nota nesta edicao.
+          ficam fora da análise de nota nesta edição.
         </p>
       )}
     </div>
@@ -133,7 +133,7 @@ export default function Panorama() {
     <>
       <CabecalhoPagina
         titulo="Panorama ENEM"
-        descricao="Cada edicao do ENEM publica um conjunto diferente de variaveis. Esta e a matriz do que existe em cada uma — e, portanto, de quais comparacoes sao possiveis."
+        descricao="Cada edição do ENEM publica um conjunto diferente de variaveis. Esta e a matriz do que existe em cada uma — e, portanto, de quais comparacoes são possíveis."
         acoes={
           <Botao
             variante="secundario"
@@ -147,7 +147,7 @@ export default function Panorama() {
       />
 
       {carregando && (
-        <div className="space-y-6" role="status" aria-label="Carregando edicoes">
+        <div className="space-y-6" role="status" aria-label="Carregando edições">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Esqueleto className="h-44" />
             <Esqueleto className="h-44" />
@@ -160,7 +160,7 @@ export default function Panorama() {
       {!carregando && erro !== null && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-[4px] border border-[#e0b9c6] bg-vinho-fraco/60 px-5 py-4"
+          className="flex items-start gap-3 rounded-[var(--radius-controle)] border border-[#e3bcc6] bg-vinho-fraco/60 px-5 py-4"
         >
           <TriangleAlert
             size={18}
@@ -169,7 +169,7 @@ export default function Panorama() {
             className="mt-0.5 shrink-0 text-vinho"
           />
           <div>
-            <h2 className="text-[16px] text-ink">Nao foi possivel listar as edicoes</h2>
+            <h2 className="text-[16px] text-ink">Não foi possível listar as edições</h2>
             <p className="prosa mt-1 text-sm text-ink-80">{erro.mensagem}</p>
             <div className="mt-3">
               <Botao variante="secundario" onClick={recarregar}>
@@ -181,8 +181,8 @@ export default function Panorama() {
       )}
 
       {!carregando && erro === null && edicoes.length === 0 && (
-        <p className="rounded-[4px] border border-dashed border-line-forte bg-surface px-6 py-10 text-center text-sm text-ink-60">
-          Nenhuma edicao esta carregada nesta instalacao.
+        <p className="rounded-[var(--radius-controle)] border border-dashed border-line-forte bg-surface px-6 py-10 text-center text-sm text-ink-60">
+          Nenhuma edição está carregada nesta instalacao.
         </p>
       )}
 
@@ -195,12 +195,12 @@ export default function Panorama() {
           </div>
 
           <Cartao
-            titulo="Recortes por edicao"
-            descricao="Uma linha por dimensao de recorte; uma coluna por edicao carregada."
+            titulo="Recortes por edição"
+            descricao="Uma linha por dimensão de recorte; uma coluna por edição carregada."
             semPadding
           >
             <TabelaDados
-              legenda="Dimensoes de recorte disponiveis em cada edicao do ENEM"
+              legenda="Dimensões de recorte disponíveis em cada edição do ENEM"
               legendaOculta
               linhas={TODAS_DIMENSOES}
               chaveLinha={(dimensao) => dimensao}
