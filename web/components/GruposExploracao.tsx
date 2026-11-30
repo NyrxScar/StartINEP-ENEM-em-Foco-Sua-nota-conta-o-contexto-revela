@@ -58,7 +58,7 @@ function FaixaGrupo({ quantis }: { quantis: NonNullable<GrupoExploracao['quantis
         />
       ))}
       <span
-        className="absolute inset-y-1 rounded-[3px] bg-coorte/75"
+        className="barra-horizontal absolute inset-y-1 rounded-[3px] bg-coorte/75"
         style={{ left: `${inicio}%`, width: `${largura}%` }}
       />
       <span
@@ -78,7 +78,7 @@ export default function GruposExploracao({
 }: GruposExploracaoProps) {
   if (grupos.length === 0) {
     return (
-      <p className="rounded-[4px] border border-dashed border-line-forte bg-surface px-6 py-8 text-center text-sm text-ink-60">
+      <p className="rounded-[var(--radius-controle)] border border-dashed border-line-forte bg-surface px-6 py-8 text-center text-sm text-ink-60">
         {vazio}
       </p>
     );
@@ -144,7 +144,7 @@ export default function GruposExploracao({
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-[4px] border border-line bg-surface pt-4">
+      <div className="overflow-hidden rounded-[var(--radius-controle)] border border-line bg-surface pt-4">
         <TabelaDados
           legenda={legendaTabela}
           paginaTamanho={15}

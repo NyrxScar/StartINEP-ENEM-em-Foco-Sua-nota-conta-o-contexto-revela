@@ -10,11 +10,11 @@
  * por desenho. O que se explora aqui sao agregados, com a mesma guarda de
  * privacidade por grupo que vale no resto do produto.
  *
- * As dimensoes oferecidas vem da capacidade da edicao, nunca de uma lista fixa:
- * pedir uma quebra que a edicao nao publica seria um 409 garantido, e a
+ * As dimensoes oferecidas vem da capacidade da edição, nunca de uma lista fixa:
+ * pedir uma quebra que a edição nao publica seria um 409 garantido, e a
  * interface prefere nao oferecer o caminho.
  *
- * `codigo_escola` fica de fora mesmo quando a edicao a publica. Agrupar por um
+ * `codigo_escola` fica de fora mesmo quando a edição a publica. Agrupar por um
  * **identificador** nao e explorar: sao dezenas de milhares de grupos, e a lista
  * ordenada por tamanho que sairia dai e um ranking de escolas por construcao —
  * justamente o que esta interface nao faz. Consultar uma escola especifica
@@ -121,13 +121,14 @@ export default function Explorador() {
         descricao="Escolha uma area e uma dimensao: a nota e quebrada entre todos os valores dela de uma vez. Os resultados sao agregados, como em todo o resto do produto."
       />
 
-      <div className="space-y-6">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+        <div className="xl:sticky xl:top-6">
         <Cartao
           titulo="Consulta"
-          descricao="As dimensoes oferecidas sao as que a edicao escolhida realmente publica."
+          descricao="As dimensões oferecidas são as que a edição escolhida realmente publica."
         >
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Campo id={`${base}-edicao`} rotulo="Edicao">
+          <div className="grid gap-4">
+            <Campo id={`${base}-edição`} rotulo="Edição">
               {(props) => (
                 <Selecao
                   {...props}
@@ -149,7 +150,7 @@ export default function Explorador() {
               )}
             </Campo>
 
-            <Campo id={`${base}-area`} rotulo="Area">
+            <Campo id={`${base}-área`} rotulo="Área">
               {(props) => (
                 <Selecao {...props} value={area} onChange={(e) => setArea(e.target.value as Area)}>
                   {TODAS_AREAS.map((v) => (
@@ -162,11 +163,11 @@ export default function Explorador() {
             </Campo>
 
             <Campo
-              id={`${base}-dimensao`}
+              id={`${base}-dimensão`}
               rotulo="Quebrar por"
               ajuda={
                 suportadas.length === 0
-                  ? 'Esta edicao nao sustenta nenhuma quebra de nota.'
+                  ? 'Esta edição não sustenta nenhuma quebra de nota.'
                   : undefined
               }
             >
@@ -177,7 +178,7 @@ export default function Explorador() {
                   disabled={suportadas.length === 0}
                   onChange={(e) => setDimensao(e.target.value as Dimensao)}
                 >
-                  {suportadas.length === 0 && <option value="">Indisponivel</option>}
+                  {suportadas.length === 0 && <option value="">Indisponível</option>}
                   {suportadas.map((d) => (
                     <option key={d} value={d}>
                       {ROTULOS_DIMENSAO[d]}
@@ -194,8 +195,8 @@ export default function Explorador() {
               <SlidersHorizontal size={14} aria-hidden="true" strokeWidth={1.75} />
               Restringir antes de quebrar (opcional)
             </p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Campo id={`${base}-filtro-dim`} rotulo="Dimensao do filtro">
+            <div className="grid gap-4">
+              <Campo id={`${base}-filtro-dim`} rotulo="Dimensão do filtro">
                 {(props) => (
                   <Selecao
                     {...props}
@@ -245,7 +246,7 @@ export default function Explorador() {
                       {...props}
                       value={filtroValor}
                       disabled={filtroDim === ''}
-                      placeholder={filtroDim === '' ? 'Escolha uma dimensao' : ''}
+                      placeholder={filtroDim === '' ? 'Escolha uma dimensão' : ''}
                       onChange={(e) => setFiltroValor(e.target.value)}
                     />
                   )
@@ -255,6 +256,8 @@ export default function Explorador() {
           </fieldset>
         </Cartao>
 
+        </div>
+        <div className="min-w-0 space-y-6">
         <p role="status" aria-live="polite" className={exploracao.carregando ? '' : 'sr-only'}>
           {exploracao.carregando ? <LinhaCarregando>Agrupando os dados...</LinhaCarregando> : ''}
         </p>
@@ -264,7 +267,7 @@ export default function Explorador() {
         {resultado !== null && !exploracao.carregando && (
           <Cartao
             titulo={`${ROTULOS_AREA[area]} por ${ROTULOS_DIMENSAO[dimensao].toLowerCase()}`}
-            descricao={`Edicao ${FORMATO_EDICAO.format(resultado.edicao)}, ${FORMATO_INTEIRO.format(
+            descricao={`Edição ${FORMATO_EDICAO.format(resultado.edicao)}, ${FORMATO_INTEIRO.format(
               resultado.grupos.length,
             )} ${resultado.grupos.length === 1 ? 'grupo' : 'grupos'}.`}
             acoes={
@@ -274,8 +277,8 @@ export default function Explorador() {
             }
           >
             {resultado.grupos_truncados && (
-              <p className="prosa mb-4 border-l-2 border-[#e3b98c] bg-voce-fraco/40 px-4 py-2.5 text-xs leading-relaxed text-ink-80">
-                Esta dimensao tem mais valores do que cabe em uma resposta. Os grupos
+              <p className="prosa mb-4 border-l-2 border-[#e0c08a] bg-voce-fraco/40 px-4 py-2.5 text-xs leading-relaxed text-ink-80">
+                Esta dimensão tem mais valores do que cabe em uma resposta. Os grupos
                 aparecem do maior para o menor, entao o corte caiu nos menores — que a
                 guarda de privacidade suprimiria de qualquer forma. Use o filtro acima
                 para estreitar a consulta.
@@ -287,7 +290,7 @@ export default function Explorador() {
               rotularValor={rotular}
               descricao={`Distribuicao das notas de ${ROTULOS_AREA[area]} por ${ROTULOS_DIMENSAO[
                 dimensao
-              ].toLowerCase()} na edicao ${resultado.edicao}. ${resultado.grupos
+              ].toLowerCase()} na edição ${resultado.edicao}. ${resultado.grupos
                 .filter((g) => g.quantis !== null)
                 .slice(0, 12)
                 .map(
@@ -297,11 +300,11 @@ export default function Explorador() {
                     )}`,
                 )
                 .join('; ')}. Os mesmos numeros estao na tabela a seguir.`}
-              legendaTabela={`Quantis de ${ROTULOS_AREA[area]} por ${ROTULOS_DIMENSAO[dimensao].toLowerCase()}, edicao ${resultado.edicao}`}
+              legendaTabela={`Quantis de ${ROTULOS_AREA[area]} por ${ROTULOS_DIMENSAO[dimensao].toLowerCase()}, edição ${resultado.edicao}`}
               vazio={
                 <span className="inline-flex items-center gap-2">
                   <Database size={15} aria-hidden="true" strokeWidth={1.75} />
-                  Nenhum grupo atende a este recorte nesta edicao.
+                  Nenhum grupo atende a este recorte nesta edição.
                 </span>
               }
             />
@@ -309,6 +312,7 @@ export default function Explorador() {
         )}
 
         {resultado !== null && <Linhagem linhagem={resultado.linhagem} />}
+        </div>
       </div>
     </>
   );
