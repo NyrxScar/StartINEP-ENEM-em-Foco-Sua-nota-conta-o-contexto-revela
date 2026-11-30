@@ -63,9 +63,9 @@ export default function Modal({
         if (evento.target === ref.current) aoFechar();
       }}
       aria-labelledby="modal-titulo"
-      className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-[4px] border border-line
-                 bg-surface p-0 text-ink shadow-[0_8px_24px_rgb(12_43_51/0.18)]
-                 backdrop:bg-ink/35 backdrop:backdrop-blur-[2px]"
+      className="dialogo-modal m-auto w-[min(34rem,calc(100vw-2rem))] rounded-[var(--radius-cartao)] border border-line
+                 bg-surface p-0 text-ink shadow-[var(--shadow-elevado)]
+                 backdrop:bg-ink/30 backdrop:backdrop-blur-[2px]"
     >
       <header className="flex items-start justify-between gap-4 border-b border-line p-5">
         <div>
@@ -80,7 +80,7 @@ export default function Modal({
           type="button"
           onClick={aoFechar}
           aria-label="Fechar"
-          className="-m-1 rounded-[4px] p-1 text-ink-60 transition-colors hover:bg-paper hover:text-ink"
+          className="-m-1 rounded-[var(--radius-controle)] p-1 text-ink-60 transition-colors hover:bg-paper hover:text-ink"
         >
           <X size={18} aria-hidden="true" />
         </button>

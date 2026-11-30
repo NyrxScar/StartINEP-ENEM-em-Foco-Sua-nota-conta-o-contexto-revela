@@ -128,7 +128,7 @@ export default function TabelaDados<T>({
                         key={coluna.chave}
                         scope="row"
                         className={`px-4 py-2.5 font-medium text-ink ${alinhar} ${
-                          marcada ? 'border-l-2 border-voce' : 'border-l-2 border-transparent'
+                          marcada ? 'border-l-2 border-você' : 'border-l-2 border-transparent'
                         }`}
                       >
                         {conteudo}
@@ -148,7 +148,7 @@ export default function TabelaDados<T>({
 
       {mostrarPaginacao && (
         <nav
-          aria-label="Paginacao da tabela"
+          aria-label="Paginação da tabela"
           className="flex items-center justify-between gap-3 border-t border-line px-5 py-3"
         >
           <p className="text-xs text-ink-60" aria-live="polite">
@@ -159,8 +159,8 @@ export default function TabelaDados<T>({
               type="button"
               onClick={() => setPagina((n) => Math.max(0, n - 1))}
               disabled={pagina === 0}
-              aria-label="Pagina anterior"
-              className="rounded-[4px] border border-line-forte p-1.5 text-ink-80 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Página anterior"
+              className="rounded-[var(--radius-controle)] border border-line-forte p-1.5 text-ink-80 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft size={15} aria-hidden="true" />
             </button>
@@ -171,8 +171,8 @@ export default function TabelaDados<T>({
               type="button"
               onClick={() => setPagina((n) => Math.min(totalPaginas - 1, n + 1))}
               disabled={pagina >= totalPaginas - 1}
-              aria-label="Proxima pagina"
-              className="rounded-[4px] border border-line-forte p-1.5 text-ink-80 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Próxima página"
+              className="rounded-[var(--radius-controle)] border border-line-forte p-1.5 text-ink-80 transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronRight size={15} aria-hidden="true" />
             </button>

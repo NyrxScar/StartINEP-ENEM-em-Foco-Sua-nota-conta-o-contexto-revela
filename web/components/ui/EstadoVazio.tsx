@@ -29,8 +29,8 @@ export default function EstadoVazio({
   acao,
 }: EstadoVazioProps) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-[4px] border border-dashed border-line-forte bg-surface px-6 py-10 sm:px-10">
-      <span className="rounded-[4px] bg-paper p-2.5 text-ink-60">
+    <div className="flex flex-col items-start gap-4 rounded-[var(--radius-controle)] border border-dashed border-line-forte bg-surface px-6 py-10 sm:px-10">
+      <span className="rounded-[var(--radius-controle)] bg-paper p-2.5 text-ink-60">
         <Icone size={22} aria-hidden="true" strokeWidth={1.75} />
       </span>
 
