@@ -1,5 +1,5 @@
 /**
- * Dominios de valores dos filtros de Recorte, para os controles do formulario.
+ * Dominios de valores dos filtros de Recorte, para os controles do formulário.
  *
  * A API compara os filtros como texto contra a coluna fisica da *silver*
  * (`CAST(coluna AS VARCHAR) = ?`), e **nao** existe endpoint que enumere os
@@ -11,10 +11,10 @@
  *   `<select>` com rotulos legiveis e o **valor fisico** como `value`;
  * - dimensoes cuja normalizacao a silver nao fixa no contrato
  *   (`renda_familiar`, `escolaridade_pai`, `escolaridade_mae` — derivadas de
- *   Q006/Q001/Q002) ficam sem lista e o formulario oferece um campo de texto;
+ *   Q006/Q001/Q002) ficam sem lista e o formulário oferece um campo de texto;
  * - `municipio_prova` e `codigo_escola` tem dominio grande demais para uma lista
  *   estatica (mais de mil municipios por edicao, dezenas de milhares de escolas)
- *   e mudam a cada edicao. Ficam como entrada livre, e `POST /v1/exploracao`
+ *   e mudam a cada edição. Ficam como entrada livre, e `POST /v1/exploracao`
  *   e o caminho para descobrir quais valores existem de fato.
  *
  * `regiao` segue os rotulos do ETL (`sql_case_regiao`): Norte, Nordeste,
@@ -71,14 +71,14 @@ const UFS: OpcaoValor[] = [
 
 /**
  * Listas de valores por dimensao. Ausencia de entrada = dominio nao fixado pelo
- * contrato; o formulario cai para entrada livre de texto.
+ * contrato; o formulário cai para entrada livre de texto.
  */
 export const OPCOES_DIMENSAO: Partial<Record<Dimensao, OpcaoValor[]>> = {
   regiao: REGIOES,
   uf_prova: UFS,
   tipo_escola: [
-    { valor: '1', rotulo: 'Nao informado' },
-    { valor: '2', rotulo: 'Publica' },
+    { valor: '1', rotulo: 'Não informado' },
+    { valor: '2', rotulo: 'Pública' },
     { valor: '3', rotulo: 'Privada' },
   ],
   dependencia_adm_escola: [
@@ -92,18 +92,18 @@ export const OPCOES_DIMENSAO: Partial<Record<Dimensao, OpcaoValor[]>> = {
     { valor: '2', rotulo: 'Rural' },
   ],
   cor_raca: [
-    { valor: '0', rotulo: 'Nao declarado' },
+    { valor: '0', rotulo: 'Não declarado' },
     { valor: '1', rotulo: 'Branca' },
     { valor: '2', rotulo: 'Preta' },
     { valor: '3', rotulo: 'Parda' },
     { valor: '4', rotulo: 'Amarela' },
-    { valor: '5', rotulo: 'Indigena' },
-    { valor: '6', rotulo: 'Nao dispoe da informacao' },
+    { valor: '5', rotulo: 'Indígena' },
+    { valor: '6', rotulo: 'Não dispoe da informação' },
   ],
 };
 
 /**
- * Dimensoes de **perfil socioeconomico**. Quando a capacidade da edicao tem
+ * Dimensoes de **perfil socioeconomico**. Quando a capacidade da edição tem
  * `perfil_combinavel_com_notas = false` (caso de 2024, cujos arquivos de perfil
  * e de notas nao podem ser unidos), estas dimensoes nao podem entrar em uma
  * analise de nota — Req 2.4/9.2.
@@ -119,10 +119,10 @@ export const DIMENSOES_PERFIL: readonly Dimensao[] = [
  * Dimensoes que descrevem a **escola** do participante, e nao ele proprio.
  *
  * Alimentam a secao de perfil de escola. `codigo_escola` identifica a
- * instituicao (so a edicao 2024 o publica); as demais a caracterizam sem
+ * instituicao (so a edição 2024 o publica); as demais a caracterizam sem
  * identificar. Todas dependem de a pessoa declarar vinculo escolar, o que cobre
- * entre um quinto e um terco dos participantes conforme a edicao — qualquer
- * leitura sobre elas vale para esse subconjunto, nunca para a edicao inteira.
+ * entre um quinto e um terco dos participantes conforme a edição — qualquer
+ * leitura sobre elas vale para esse subconjunto, nunca para a edição inteira.
  */
 export const DIMENSOES_ESCOLA: readonly Dimensao[] = [
   'tipo_escola',

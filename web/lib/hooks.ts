@@ -41,7 +41,7 @@ export interface EstadoEdicoes {
  * Carrega `GET /v1/edicoes`, ja ordenado da mais recente para a mais antiga.
  *
  * A ordenacao vive aqui e nao em cada tela porque a API nao promete ordem e
- * todas as telas querem a mesma: a edicao mais recente primeiro.
+ * todas as telas querem a mesma: a edição mais recente primeiro.
  */
 export function useEdicoes(): EstadoEdicoes {
   const [edicoes, setEdicoes] = useState<InfoEdicao[]>([]);
