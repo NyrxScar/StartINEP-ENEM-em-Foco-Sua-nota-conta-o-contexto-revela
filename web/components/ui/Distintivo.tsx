@@ -14,9 +14,9 @@ export type TomDistintivo = 'neutro' | 'ativo' | 'atencao' | 'recusa';
 
 const TONS: Record<TomDistintivo, string> = {
   neutro: 'bg-paper text-ink-80 border-line-forte',
-  ativo: 'bg-coorte-fraco text-[#005c69] border-[#9ed3db]',
-  atencao: 'bg-voce-fraco text-[#8a4100] border-[#e3b98c]',
-  recusa: 'bg-vinho-fraco text-vinho border-[#e0b9c6]',
+  ativo: 'bg-coorte-fraco text-[#24558a] border-[#b9cfe6]',
+  atencao: 'bg-serie-2-fraco text-[#7a5508] border-[#e0c08a]',
+  recusa: 'bg-vinho-fraco text-vinho border-[#e3bcc6]',
 };
 
 export interface DistintivoProps {

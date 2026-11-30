@@ -35,7 +35,7 @@ export default function Cartao({
 }: CartaoProps) {
   const superficie =
     variante === 'contorno'
-      ? 'bg-surface border border-line rounded-[4px] shadow-[0_1px_2px_rgb(12_43_51/0.06)]'
+      ? 'bg-surface border border-line rounded-[var(--radius-cartao)] shadow-[var(--shadow-cartao)] transition-shadow duration-300 hover:shadow-[var(--shadow-cartao-hover)]'
       : 'bg-transparent';
 
   return (
