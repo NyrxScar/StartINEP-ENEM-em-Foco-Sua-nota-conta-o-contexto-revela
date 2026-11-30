@@ -51,7 +51,7 @@ export function criarCapacidade(sobrescritas: Partial<Capacidade> = {}): Capacid
 }
 
 /**
- * Uma edicao do catalogo `GET /v1/edicoes`. A capacidade default acompanha a
+ * Uma edição do catalogo `GET /v1/edicoes`. A capacidade default acompanha a
  * edicao informada, para que `capacidade.edicao` nunca contradiga `edicao`.
  */
 export function criarInfoEdicao(sobrescritas: Partial<InfoEdicao> = {}): InfoEdicao {
@@ -84,7 +84,7 @@ export function criarDistribuicao(sobrescritas: Partial<Distribuicao> = {}): Dis
   };
 }
 
-/** Linhagem de uma unica edicao, com Manifesto e data de carga presentes. */
+/** Linhagem de uma unica edição, com Manifesto e data de carga presentes. */
 export function criarLinhagem(sobrescritas: Partial<Linhagem> = {}): Linhagem {
   return {
     edicoes: [2023],

@@ -21,7 +21,7 @@
  *    faria os testes passarem com um erro que nao e o erro do sistema.
  * 2. **A capacidade vem do proprio catalogo de edicoes.** `prepararApi` deriva a
  *    resposta de `obterCapacidade` da `InfoEdicao` correspondente, para que a
- *    fixture do teste tenha uma unica fonte de verdade sobre o que a edicao
+ *    fixture do teste tenha uma unica fonte de verdade sobre o que a edição
  *    suporta — em vez de dois objetos que podem discordar.
  * 3. **`analisar` sem configuracao falha alto.** O default e uma rejeicao com
  *    mensagem explicita, para que um teste que dependa da analise sem prepara-la
@@ -49,12 +49,12 @@ export const obterCapacidadeMock = vi.mocked(obterCapacidade);
 
 /** Cenario de API de um teste: o que a API responde antes da submissao. */
 export interface CenarioApi {
-  /** Catalogo devolvido por `listarEdicoes`. Default: uma edicao 2023 plena. */
+  /** Catalogo devolvido por `listarEdicoes`. Default: uma edição 2023 plena. */
   edicoes?: InfoEdicao[];
   /**
    * Capacidade devolvida por `obterCapacidade`, sobrepondo a do catalogo. O
-   * campo `edicao` e reescrito com a edicao consultada, porque o formulario so
-   * aceita a capacidade cuja edicao coincide com a selecionada.
+   * campo `edicao` e reescrito com a edição consultada, porque o formulario so
+   * aceita a capacidade cuja edição coincide com a selecionada.
    */
   capacidade?: Capacidade;
   /** Faz `listarEdicoes` rejeitar (degradacao sem API). */
@@ -86,7 +86,7 @@ export function prepararApi(cenario: CenarioApi = {}): void {
   analisarMock.mockRejectedValue(
     new ErroApi({
       codigo: CODIGO_RESPOSTA_INVALIDA,
-      mensagem: 'analisar() nao foi configurado neste teste.',
+      mensagem: 'analisar() não foi configurado neste teste.',
     }),
   );
 }
