@@ -17,15 +17,17 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from '@/components/layout/Layout';
 import { Esqueleto } from '@/components/ui/Carregando';
 import Diagnostico from '@/pages/Diagnostico';
+import Inicio from '@/pages/Inicio';
 
 const PerfilEscola = lazy(() => import('@/pages/PerfilEscola'));
 const Panorama = lazy(() => import('@/pages/Panorama'));
 const Comparativo = lazy(() => import('@/pages/Comparativo'));
 const Explorador = lazy(() => import('@/pages/Explorador'));
+const Agenda = lazy(() => import('@/pages/Agenda'));
 
 function Aguardando() {
   return (
-    <div className="space-y-4" role="status" aria-label="Carregando secao">
+    <div className="space-y-4" role="status" aria-label="Carregando seção">
       <Esqueleto className="h-8 w-64" />
       <Esqueleto className="h-4 w-full max-w-md" />
       <Esqueleto className="h-52 w-full" />
@@ -37,7 +39,19 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Diagnostico />} />
+        <Route index element={<Inicio />} />
+        <Route
+          path="diagnostico"
+          element={<Diagnostico />}
+        />
+        <Route
+          path="agenda"
+          element={
+            <Suspense fallback={<Aguardando />}>
+              <Agenda />
+            </Suspense>
+          }
+        />
         <Route
           path="escolas"
           element={
