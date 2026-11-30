@@ -5,17 +5,19 @@
  * que acrescentar uma secao e editar um item — e nao tres arquivos que podem
  * divergir entre si.
  *
- * Toda secao tem endpoint que a sustente. O que varia e *quanto* cada edicao
+ * Toda secao tem endpoint que a sustente. O que varia e *quanto* cada edição
  * publica: o perfil de escola depende de a pessoa declarar vinculo escolar, e a
- * consulta por instituicao so funciona em 2024, unica edicao com CO_ESCOLA. Essa
- * variacao e dita dentro de cada pagina, a partir da capacidade da edicao, e nao
+ * consulta por instituicao so funciona em 2024, unica edição com CO_ESCOLA. Essa
+ * variacao e dita dentro de cada pagina, a partir da capacidade da edição, e nao
  * presumida aqui.
  */
 
 import {
+  CalendarDays,
   ChartColumnBig,
   Database,
   GitCompareArrows,
+  Home,
   LayoutDashboard,
   School,
   type LucideIcon,
@@ -31,32 +33,44 @@ export interface ItemNavegacao {
 export const NAVEGACAO: ItemNavegacao[] = [
   {
     para: '/',
-    rotulo: 'Diagnostico',
-    descricao: 'Sua nota dentro de um recorte comparavel',
+    rotulo: 'Início',
+    descricao: 'Apresentação do StartINEP',
+    icone: Home,
+  },
+  {
+    para: '/diagnostico',
+    rotulo: 'Diagnóstico',
+    descricao: 'Sua nota dentro de um recorte comparável',
     icone: LayoutDashboard,
   },
   {
     para: '/escolas',
     rotulo: 'Perfil de escola',
-    descricao: 'Nota por tipo, rede e localizacao',
+    descricao: 'Nota por tipo, rede e localização',
     icone: School,
   },
   {
     para: '/panorama',
     rotulo: 'Panorama ENEM',
-    descricao: 'O que cada edicao publica',
+    descricao: 'O que cada edição publica',
     icone: ChartColumnBig,
   },
   {
     para: '/comparativo',
-    rotulo: 'Comparar edicoes',
+    rotulo: 'Comparar edições',
     descricao: 'A mesma nota ao longo dos anos',
     icone: GitCompareArrows,
   },
   {
     para: '/explorador',
     rotulo: 'Explorador de dados',
-    descricao: 'Quebrar uma area por qualquer dimensao',
+    descricao: 'Quebrar uma área por qualquer dimensão',
     icone: Database,
+  },
+  {
+    para: '/agenda',
+    rotulo: 'Agenda',
+    descricao: 'Provas, simulados e datas importantes',
+    icone: CalendarDays,
   },
 ];
