@@ -78,16 +78,16 @@ function TabelaQuantis({
 }) {
   const { quantis } = distribuicao;
   const linhas = [
-    { medida: 'Menor nota (minimo)', valor: quantis.minimo },
+    { medida: 'Menor nota (mínimo)', valor: quantis.minimo },
     { medida: 'Primeiro quartil (Q1)', valor: quantis.q1 },
     { medida: 'Mediana', valor: quantis.mediana },
     { medida: 'Terceiro quartil (Q3)', valor: quantis.q3 },
-    { medida: 'Maior nota (maximo)', valor: quantis.maximo },
+    { medida: 'Maior nota (máximo)', valor: quantis.maximo },
   ];
 
   return (
     <TabelaDados
-      legenda={`Quantis das notas de ${rotuloArea} no grupo comparado, edicao ${edicao}`}
+      legenda={`Quantis das notas de ${rotuloArea} no grupo comparado, edição ${edicao}`}
       colunas={[
         { chave: 'medida', cabecalho: 'Medida', celula: (linha) => linha.medida },
         {
@@ -122,7 +122,7 @@ function TabelaFaixas({
 
   return (
     <TabelaDados
-      legenda={`Distribuicao das notas de ${rotuloArea} por faixa no grupo comparado, edicao ${edicao}`}
+      legenda={`Distribuição das notas de ${rotuloArea} por faixa no grupo comparado, edição ${edicao}`}
       paginaTamanho={10}
       destacar={({ indice }) => posicao !== null && posicao.indice === indice}
       colunas={[
@@ -144,11 +144,11 @@ function TabelaFaixas({
           celula: ({ faixa }) =>
             total > 0
               ? `${FORMATO_UMA_CASA.format((faixa.contagem / total) * 100)}%`
-              : 'nao aplicavel',
+              : 'não aplicavel',
         },
         {
           chave: 'posicao',
-          cabecalho: 'Sua posicao',
+          cabecalho: 'Sua posição',
           celula: ({ indice }) =>
             posicao !== null && posicao.indice === indice ? 'sua nota esta aqui' : '',
         },
@@ -168,20 +168,20 @@ export default function VisualizacaoResultado({ resultado }: VisualizacaoResulta
     return (
       <section
         aria-labelledby="resultado-titulo"
-        className="rounded-[4px] border border-line bg-surface"
+        className="rounded-[var(--radius-controle)] border border-line bg-surface"
       >
         <h2 id="resultado-titulo" className="border-b border-line px-5 py-4 text-[17px]">
-          Sua posicao
+          Sua posição
         </h2>
         <p
           role="status"
           className="prosa border-l-2 border-vinho bg-vinho-fraco/50 px-5 py-4 text-sm leading-relaxed text-ink-80"
         >
           O grupo formado por este recorte e pequeno demais para divulgar a
-          distribuicao com seguranca, portanto nao exibimos percentil, quantis nem
+          distribuição com seguranca, portanto não exibimos percentil, quantis nem
           contagens — e assim que a desidentificacao dos microdados e respeitada.
           Escolha um recorte mais amplo (menos filtros) para ver sua posicao em{' '}
-          {rotuloArea} na edicao {resultado.edicao}.
+          {rotuloArea} na edição {resultado.edicao}.
         </p>
       </section>
     );
@@ -194,38 +194,38 @@ export default function VisualizacaoResultado({ resultado }: VisualizacaoResulta
 
   const faixaDaPosicao = posicao !== null ? faixas[posicao.indice] : undefined;
   const descricaoGrafico =
-    `Histograma das notas de ${rotuloArea} na edicao ${resultado.edicao}, com ` +
+    `Histograma das notas de ${rotuloArea} na edição ${resultado.edicao}, com ` +
     `${FORMATO_INTEIRO.format(faixas.length)} faixas de nota. Mediana do grupo: ` +
     `${FORMATO_UMA_CASA.format(distribuicao.quantis.mediana)}. Sua nota fica acima de ` +
     `${percentilFormatado}% do grupo` +
     (faixaDaPosicao !== undefined
       ? `, por volta da faixa ${rotuloFaixa(faixaDaPosicao)}.`
       : '.') +
-    ' Os mesmos numeros estao nas tabelas a seguir.';
+    ' Os mesmos números estão nas tabelas a seguir.';
 
   return (
     <section aria-labelledby="resultado-titulo" className="space-y-6">
       <h2 id="resultado-titulo" className="sr-only">
-        Sua posicao
+        Sua posição
       </h2>
 
       {/* O achado. Sem cartao em volta: o numero e o grafico sao a pagina. */}
       <div>
-        {/* Uma unica corrida de texto, sem `<span>` no meio: o percentil ja
+        {/* Uma unica corrida de texto, sem `<span>` no meio: o percentil já
             aparece grande e em ocre na faixa de indicadores logo acima, e
             realca-lo duas vezes gastaria o acento do produto em dobro. Manter a
-            frase inteira tambem a preserva como equivalente textual continuo da
+            frase inteira também a preserva como equivalente textual continuo da
             distribuicao (Req 4.4). */}
         <p className="numerico font-display text-[clamp(1.35rem,3.2vw,1.95rem)] leading-[1.2] text-ink">
-          Sua nota de {rotuloArea} esta acima de {percentilFormatado}% das notas do
-          grupo comparado na edicao {resultado.edicao}.
+          Sua nota de {rotuloArea} está acima de {percentilFormatado}% das notas do
+          grupo comparado na edição {resultado.edicao}.
         </p>
 
         <p className="prosa mt-3 text-[15px] leading-relaxed text-ink-80">
           {resultado.tamanho_amostral !== null
             ? `O grupo comparado tem ${FORMATO_INTEIRO.format(
                 resultado.tamanho_amostral,
-              )} pessoas com nota valida em ${rotuloArea}. `
+              )} pessoas com nota válida em ${rotuloArea}. `
             : ''}
           Metade do grupo ficou abaixo de{' '}
           {FORMATO_UMA_CASA.format(distribuicao.quantis.mediana)} pontos, e o intervalo
@@ -246,15 +246,15 @@ export default function VisualizacaoResultado({ resultado }: VisualizacaoResulta
         </div>
       ) : (
         <p className="prosa text-sm text-ink-60">
-          O histograma nao esta disponivel para este recorte; os quantis abaixo
-          descrevem a distribuicao.
+          O histograma não está disponível para este recorte; os quantis abaixo
+          descrevem a distribuição.
         </p>
       )}
 
       {/* `items-start`: sem isto o cartao de quantis esticaria ate a altura da
           tabela de faixas, deixando um vazio grande sob cinco linhas. */}
       <div className="grid items-start gap-5 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-[4px] border border-line bg-surface pt-4">
+        <div className="overflow-hidden rounded-[var(--radius-controle)] border border-line bg-surface pt-4">
           <TabelaQuantis
             distribuicao={distribuicao}
             rotuloArea={rotuloArea}
@@ -265,10 +265,10 @@ export default function VisualizacaoResultado({ resultado }: VisualizacaoResulta
         {faixas.length > 0 && (
           <details
             open
-            className="group overflow-hidden rounded-[4px] border border-line bg-surface"
+            className="group overflow-hidden rounded-[var(--radius-controle)] border border-line bg-surface"
           >
             <summary className="cursor-pointer list-none px-5 py-4 text-[13px] font-medium text-ink transition-colors hover:bg-paper">
-              Numeros de cada faixa do grafico
+              Números de cada faixa do gráfico
             </summary>
             <TabelaFaixas
               faixas={faixas}

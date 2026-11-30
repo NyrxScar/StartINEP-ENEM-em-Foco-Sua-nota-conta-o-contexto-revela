@@ -1,21 +1,9 @@
 /**
  * `IndicadoresChave` — os numeros de cabecalho de um resultado.
  *
- * Decisoes:
- *
- * 1. **Uma superficie dividida por fios, nao quatro cartoes.** Cabecalho de
- *    relatorio estatistico: os quatro numeros pertencem a mesma consulta e sao
- *    lidos em conjunto, entao dar a cada um moldura e sombra proprias sugeriria
- *    quatro fontes independentes. A divisao vira linha horizontal no empilhamento
- *    de telas estreitas (regra `.indicadores` em `styles.css`).
- * 2. **So entra o que a API mediu.** Nao ha "media do ENEM", "escolas
- *    analisadas" nem "taxa de participacao" aqui: a API responde distribuicao,
- *    percentil e tamanho amostral de um recorte, e nada alem disso seria numero
- *    observado. Um indicador inventado em um produto de dados publicos custa
- *    mais caro do que um espaco vazio.
- * 3. **Uma lista de descricoes, nao `<div>`s.** `<dl>`/`<dt>`/`<dd>` e a
- *    semantica exata de "rotulo e valor" e da a leitores de tela o pareamento
- *    sem nenhum ARIA extra.
+ * Quatro cartoes pastel, cada um com a cor da sua funcao: o percentil (a
+ * posição da pessoa) usa o coral e traz um anel que mostra a fracao. Os demais
+ * usam as categorias. So entra o que a API mediu.
  */
 
 import { FORMATO_INTEIRO, FORMATO_UMA_CASA } from '@/lib/formato';
@@ -28,11 +16,39 @@ export interface IndicadoresChaveProps {
 interface Indicador {
   rotulo: string;
   valor: string;
-  /** Unidade exibida em corpo menor ao lado do numero. */
   unidade?: string;
   nota: string;
-  /** O indicador que responde a pergunta da pessoa recebe o ocre. */
+  /** Classe de fundo pastel, da mesma familia do destaque ou da categoria. */
+  fundo: string;
+  /** Classe de cor do numero. */
+  tinta: string;
+  /** Fracao (0-100) para o anel, quando houver. */
+  anel?: number;
   destaque?: boolean;
+}
+
+/** Anel de progresso decorativo: mostra o percentil como fracao do circulo. */
+function Anel({ valor }: { valor: number }) {
+  const raio = 18;
+  const circunferencia = 2 * Math.PI * raio;
+  const fracao = Math.min(Math.max(valor, 0), 100) / 100;
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" className="size-12 -rotate-90">
+      <circle cx="24" cy="24" r={raio} fill="none" stroke="currentColor" strokeOpacity="0.18" strokeWidth="5" />
+      <circle
+        cx="24"
+        cy="24"
+        r={raio}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeDasharray={circunferencia}
+        strokeDashoffset={circunferencia * (1 - fracao)}
+        className="transition-[stroke-dashoffset] duration-700 ease-out"
+      />
+    </svg>
+  );
 }
 
 export default function IndicadoresChave({ resultado }: IndicadoresChaveProps) {
@@ -47,12 +63,17 @@ export default function IndicadoresChave({ resultado }: IndicadoresChaveProps) {
         percentil !== null
           ? 'da sua nota para baixo no grupo'
           : 'grupo pequeno demais para divulgar',
+      fundo: 'bg-voce-fraco',
+      tinta: 'text-voce',
+      anel: percentil ?? undefined,
       destaque: true,
     },
     {
       rotulo: 'Tamanho do grupo',
       valor: amostra !== null ? FORMATO_INTEIRO.format(amostra) : 'suprimido',
-      nota: amostra !== null ? 'pessoas com nota valida' : 'abaixo do limiar de divulgacao',
+      nota: amostra !== null ? 'pessoas com nota válida' : 'abaixo do limiar de divulgacao',
+      fundo: 'bg-coorte-fraco',
+      tinta: 'text-coorte',
     },
     {
       rotulo: 'Mediana do grupo',
@@ -61,6 +82,8 @@ export default function IndicadoresChave({ resultado }: IndicadoresChaveProps) {
           ? FORMATO_UMA_CASA.format(distribuicao.quantis.mediana)
           : 'suprimida',
       nota: 'metade do grupo ficou abaixo',
+      fundo: 'bg-serie-4-fraco',
+      tinta: 'text-serie-4',
     },
     {
       rotulo: 'Intervalo central',
@@ -70,34 +93,38 @@ export default function IndicadoresChave({ resultado }: IndicadoresChaveProps) {
               distribuicao.quantis.q3,
             )}`
           : 'suprimido',
-      nota: 'onde estao os 50% do meio',
+      nota: 'onde estão os 50% do meio',
+      fundo: 'bg-serie-2-fraco',
+      tinta: 'text-[#7a5508]',
     },
   ];
 
   return (
-    <dl className="indicadores grid overflow-hidden rounded-[4px] border border-line bg-surface md:grid-cols-4">
+    <dl className="indicadores grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {indicadores.map((indicador) => (
-        <div key={indicador.rotulo} className="px-5 py-4">
-          <dt className="text-[12px] font-medium text-ink-60">{indicador.rotulo}</dt>
-          <dd className="mt-1.5">
-            <span
-              className={`numerico font-display text-[26px] leading-none ${
-                indicador.destaque === true ? 'text-voce' : 'text-ink'
-              }`}
-            >
-              {indicador.valor}
-            </span>
-            {indicador.unidade !== undefined && (
+        <div
+          key={indicador.rotulo}
+          className={`${indicador.fundo} ${indicador.destaque ? 'sm:col-span-2 xl:col-span-1' : ''} flex items-start justify-between gap-3 rounded-[var(--radius-cartao)] px-5 py-5 transition-transform duration-300 hover:-translate-y-0.5`}
+        >
+          <div className="min-w-0">
+            <dt className="text-[12px] font-semibold text-ink-80">{indicador.rotulo}</dt>
+            <dd className="mt-2">
               <span
-                className={`ml-0.5 text-base ${
-                  indicador.destaque === true ? 'text-voce' : 'text-ink-60'
-                }`}
+                className={`numerico font-display leading-none ${indicador.destaque ? 'text-[44px]' : 'text-[26px]'} ${indicador.tinta}`}
               >
-                {indicador.unidade}
+                {indicador.valor}
               </span>
-            )}
-            <span className="mt-1 block text-xs text-ink-40">{indicador.nota}</span>
-          </dd>
+              {indicador.unidade !== undefined && (
+                <span className={`ml-0.5 text-base ${indicador.tinta}`}>{indicador.unidade}</span>
+              )}
+              <span className="mt-1.5 block text-xs text-ink-60">{indicador.nota}</span>
+            </dd>
+          </div>
+          {indicador.anel !== undefined && (
+            <span className={`shrink-0 ${indicador.tinta}`}>
+              <Anel valor={indicador.anel} />
+            </span>
+          )}
         </div>
       ))}
     </dl>

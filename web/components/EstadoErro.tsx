@@ -50,7 +50,7 @@ export interface EstadoErroProps {
  * Aceita apenas numeros finitos, remove duplicatas e ordena de forma crescente,
  * para que a orientacao exibida seja estavel. Qualquer outra forma (ausente,
  * nao-lista, itens de outro tipo) resulta em lista vazia — e a UI diz que
- * nenhuma edicao suporta o recorte em vez de inventar.
+ * nenhuma edição suporta o recorte em vez de inventar.
  */
 export function edicoesQueSuportam(detalhes: Record<string, unknown>): number[] {
   const bruto: unknown = detalhes.edicoes_que_suportam;
@@ -86,9 +86,9 @@ function segundosDeEspera(detalhes: Record<string, unknown>): number | null {
   return Math.round(bruto / 1000);
 }
 
-/** "na edicao 2023" quando o envelope diz qual; "nesta edicao" quando nao. */
+/** "na edição 2023" quando o envelope diz qual; "nesta edição" quando nao. */
 function naEdicao(edicao: number | null): string {
-  return edicao === null ? 'nesta edicao' : `na edicao ${FORMATO_EDICAO.format(edicao)}`;
+  return edicao === null ? 'nesta edição' : `na edição ${FORMATO_EDICAO.format(edicao)}`;
 }
 
 /** Conteudo da mensagem: titulo curto, explicacao e orientacao do que fazer. */
@@ -108,13 +108,13 @@ export function mensagemDe(erro: ErroApi): Mensagem {
       const dimensao = rotuloDimensaoDe(detalhes);
       const suportam = edicoesQueSuportam(detalhes);
       return {
-        titulo: 'Este recorte nao esta disponivel nesta edicao',
+        titulo: 'Este recorte não está disponível nesta edição',
         explicacao: (
           <p>
             {dimensao !== null
-              ? `O recorte por ${dimensao} nao existe nos dados publicados ${naEdicao(edicao)}, `
-              : `Um dos recortes escolhidos nao existe nos dados publicados ${naEdicao(edicao)}, `}
-            portanto nao ha como comparar sua nota dentro dele. Cada edicao publica um
+              ? `O recorte por ${dimensao} não existe nos dados publicados ${naEdicao(edicao)}, `
+              : `Um dos recortes escolhidos não existe nos dados publicados ${naEdicao(edicao)}, `}
+            portanto não há como comparar sua nota dentro dele. Cada edição publica um
             conjunto diferente de variaveis, e nada aqui e preenchido por estimativa.
           </p>
         ),
@@ -122,13 +122,13 @@ export function mensagemDe(erro: ErroApi): Mensagem {
           suportam.length > 0 ? (
             <p>
               Este recorte esta disponivel{' '}
-              {suportam.length === 1 ? 'na edicao' : 'nas edicoes'}{' '}
-              {enumerarEdicoes(suportam)}. Troque a edicao para usa-lo, ou remova o
+              {suportam.length === 1 ? 'na edição' : 'nas edições'}{' '}
+              {enumerarEdicoes(suportam)}. Troque a edição para usa-lo, ou remova o
               filtro e compare com um grupo mais amplo.
             </p>
           ) : (
             <p>
-              Nenhuma edicao disponivel na base publica este recorte. Remova o filtro
+              Nenhuma edição disponível na base publica este recorte. Remova o filtro
               para comparar sua nota com um grupo mais amplo.
             </p>
           ),
@@ -137,60 +137,60 @@ export function mensagemDe(erro: ErroApi): Mensagem {
 
     case 'EDICAO_SEM_NOTAS':
       return {
-        titulo: 'Esta edicao nao tem notas publicadas',
+        titulo: 'Esta edição não tem notas publicadas',
         explicacao: (
           <p>
             Os microdados {naEdicao(edicao)} trazem inscricoes e perfil, mas ainda nao
-            trazem as notas das provas. Sem notas nao existe distribuicao para calcular
-            sua posicao.
+            trazem as notas das provas. Sem notas não existe distribuição para calcular
+            sua posição.
           </p>
         ),
-        orientacao: <p>Escolha uma edicao com notas publicadas para ver seu percentil.</p>,
+        orientacao: <p>Escolha uma edição com notas publicadas para ver seu percentil.</p>,
       };
 
     case 'PERFIL_NOTA_NAO_COMBINAVEL':
       return {
-        titulo: 'Nesta edicao perfil e notas nao podem ser cruzados',
+        titulo: 'Nesta edição perfil e notas não podem ser cruzados',
         explicacao: (
           <p>
             {naEdicao(edicao).charAt(0).toUpperCase() + naEdicao(edicao).slice(1)} o perfil
-            socioeconomico e as notas foram publicados de forma que nao permite ligar um
-            ao outro pessoa por pessoa. Cruzar os dois produziria um numero sem
+            socioeconomico e as notas foram publicados de forma que não permite ligar um
+            ao outro pessoa por pessoa. Cruzar os dois produziria um número sem
             sustentacao nos dados, e por isso a consulta e recusada em vez de aproximada.
           </p>
         ),
         orientacao: (
           <p>
             Remova os filtros de perfil (renda, escolaridade, cor/raca) e mantenha apenas
-            recortes de localizacao ou escola, ou escolha outra edicao.
+            recortes de localizacao ou escola, ou escolha outra edição.
           </p>
         ),
       };
 
     case 'EDICAO_AUSENTE':
       return {
-        titulo: 'Edicao nao disponivel na base',
+        titulo: 'Edição não disponível na base',
         explicacao: (
           <p>
-            Os dados {naEdicao(edicao)} nao estao carregados nesta instalacao, portanto
-            nao ha o que consultar.
+            Os dados {naEdicao(edicao)} nao estao carregados nesta instalação, portanto
+            não há o que consultar.
           </p>
         ),
-        orientacao: <p>Escolha uma das edicoes listadas no formulario.</p>,
+        orientacao: <p>Escolha uma das edições listadas no formulário.</p>,
       };
 
     case CODIGO_ERRO_REDE:
       return {
-        titulo: 'Nao conseguimos falar com a API',
+        titulo: 'Não conseguimos falar com a API',
         explicacao: (
           <p>
-            A requisicao nao chegou ao servico de analise. Isso costuma ser conexao
-            interrompida ou a API fora do ar — nao ha nada de errado com sua nota nem
+            A requisição não chegou ao serviço de análise. Isso costuma ser conexão
+            interrompida ou a API fora do ar — não há nada de errado com sua nota nem
             com o recorte escolhido.
           </p>
         ),
         orientacao: (
-          <p>Confira sua conexao e envie o formulario novamente em alguns instantes.</p>
+          <p>Confira sua conexão e envie o formulário novamente em alguns instantes.</p>
         ),
       };
 
@@ -200,9 +200,9 @@ export function mensagemDe(erro: ErroApi): Mensagem {
         titulo: 'A consulta demorou mais do que o esperado',
         explicacao: (
           <p>
-            A API nao respondeu
+            A API não respondeu
             {segundos !== null ? ` em ${FORMATO_EDICAO.format(segundos)} segundos` : ' em tempo'}
-            , entao a requisicao foi encerrada. O servico pode estar sobrecarregado neste
+            , entao a requisição foi encerrada. O serviço pode estar sobrecarregado neste
             momento.
           </p>
         ),
@@ -215,8 +215,8 @@ export function mensagemDe(erro: ErroApi): Mensagem {
         titulo: 'A API respondeu de forma inesperada',
         explicacao: (
           <p>
-            A resposta chegou, mas nao no formato que este site sabe interpretar, entao
-            preferimos nao exibir nenhum numero a exibir um numero duvidoso.
+            A resposta chegou, mas não no formato que este site sabe interpretar, entao
+            preferimos não exibir nenhum número a exibir um número duvidoso.
           </p>
         ),
         orientacao: <p>Tente novamente; se continuar, avise a equipe responsavel.</p>,
@@ -228,9 +228,9 @@ export function mensagemDe(erro: ErroApi): Mensagem {
     // nada seja silenciosamente descartado.
     default:
       return {
-        titulo: 'Nao foi possivel concluir a analise',
+        titulo: 'Não foi possível concluir a análise',
         explicacao: <p>{erro.mensagem}</p>,
-        orientacao: <p>Ajuste os dados do formulario e tente novamente.</p>,
+        orientacao: <p>Ajuste os dados do formulário e tente novamente.</p>,
       };
   }
 }
@@ -242,7 +242,7 @@ export default function EstadoErro({ erro }: EstadoErroProps) {
     <section
       role="alert"
       aria-labelledby="estado-erro-titulo"
-      className="overflow-hidden rounded-[4px] border border-[#e0b9c6] bg-surface"
+      className="overflow-hidden rounded-[var(--radius-controle)] border border-[#e3bcc6] bg-surface"
     >
       <div className="flex items-start gap-3 border-l-2 border-vinho bg-vinho-fraco/60 px-5 py-4">
         <AlertCircle

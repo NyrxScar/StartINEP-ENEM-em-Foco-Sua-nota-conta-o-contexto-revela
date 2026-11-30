@@ -76,7 +76,7 @@ export default function Linhagem({ linhagem }: LinhagemProps) {
   return (
     <section
       aria-labelledby="linhagem-titulo"
-      className="rounded-[4px] border border-line bg-paper px-5 py-4"
+      className="rounded-[var(--radius-controle)] border border-line bg-paper px-5 py-4"
     >
       <h3
         id="linhagem-titulo"
@@ -88,19 +88,19 @@ export default function Linhagem({ linhagem }: LinhagemProps) {
 
       {itens.length === 0 ? (
         <p className="mt-2 text-xs text-ink-60">
-          A resposta nao informou quais edicoes fundamentam este resultado.
+          A resposta não informou quais edições fundamentam este resultado.
         </p>
       ) : (
         <ul className="mt-3 space-y-2">
           {itens.map((item) => (
             <li key={item.edicao} className="text-xs leading-relaxed text-ink-60">
               <strong className="font-semibold text-ink-80">
-                Edicao {FORMATO_EDICAO.format(item.edicao)}
+                Edição {FORMATO_EDICAO.format(item.edicao)}
               </strong>{' '}
               &mdash;{' '}
               {item.dataCarga !== null
                 ? `dados carregados em ${item.dataCarga}`
-                : 'data de carga nao disponivel'}
+                : 'data de carga não disponível'}
               .{' '}
               {item.manifesto !== null ? (
                 <>
@@ -110,7 +110,7 @@ export default function Linhagem({ linhagem }: LinhagemProps) {
                   </code>
                 </>
               ) : (
-                <>Manifesto nao disponivel nesta instalacao.</>
+                <>Manifesto não disponível nesta instalacao.</>
               )}
             </li>
           ))}
@@ -118,8 +118,8 @@ export default function Linhagem({ linhagem }: LinhagemProps) {
       )}
 
       <p className="prosa mt-3 border-t border-line pt-3 text-xs text-ink-40">
-        A data de carga indica quando os microdados desta edicao entraram na base; o
-        Manifesto identifica a versao exata do arquivo de origem que sustenta os numeros
+        A data de carga indica quando os microdados desta edição entraram na base; o
+        Manifesto identifica a versão exata do arquivo de origem que sustenta os números
         acima.
       </p>
     </section>

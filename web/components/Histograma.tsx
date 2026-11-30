@@ -1,5 +1,5 @@
 /**
- * `Histograma` — a distribuicao do grupo com a posicao da pessoa marcada.
+ * `Histograma` — a distribuicao do grupo com a posição da pessoa marcada.
  *
  * Este e o elemento dominante da interface, e de proposito: a tese do produto e
  * que uma nota isolada nao diz nada e que o contexto e a populacao em volta
@@ -113,7 +113,7 @@ export default function Histograma({ faixas, posicao, descricao }: HistogramaPro
               left: `clamp(2.5rem, ${percentualMarcador}%, calc(100% - 2.5rem))`,
             }}
           >
-            sua posicao
+            sua posição
           </span>
         )}
 
@@ -167,7 +167,7 @@ export default function Histograma({ faixas, posicao, descricao }: HistogramaPro
         {percentualMarcador !== null && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-5 top-4 w-0 border-l-2 border-dashed border-voce"
+            className="pointer-events-none absolute inset-y-5 top-4 w-0 border-l-2 border-dashed border-você"
             style={{ left: `${percentualMarcador}%` }}
           />
         )}
@@ -175,7 +175,7 @@ export default function Histograma({ faixas, posicao, descricao }: HistogramaPro
         {faixaSobrevoada !== undefined && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[4px]
+            className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 rounded-[var(--radius-controle)]
                        border border-line bg-surface px-3 py-1.5 text-xs shadow-[0_4px_12px_rgb(12_43_51/0.1)]"
           >
             <span className="font-medium text-ink">{rotuloFaixa(faixaSobrevoada)}</span>
