@@ -43,7 +43,7 @@ export const URL_API_DEFAULT = 'http://localhost:8000';
 /** Timeout por requisicao, alinhado ao `RADAR_TIMEOUT_CONSULTA_S` da API (30s). */
 export const TIMEOUT_MS = 30_000;
 
-/** Codigo sintetico: a API nao pode ser alcancada (DNS, conexao recusada, CORS). */
+/** Codigo sintetico: a API nao pode ser alcancada (DNS, conexão recusada, CORS). */
 export const CODIGO_ERRO_REDE = 'ERRO_REDE';
 
 /** Codigo sintetico: a requisicao excedeu {@link TIMEOUT_MS}. */
@@ -182,21 +182,21 @@ async function enviar(
     if (opcoes.signal?.aborted) {
       throw new ErroApi({
         codigo: CODIGO_ERRO_REDE,
-        mensagem: 'A requisicao foi cancelada.',
+        mensagem: 'A requisição foi cancelada.',
         causa,
       });
     }
     if (controlador.signal.aborted) {
       throw new ErroApi({
         codigo: CODIGO_TIMEOUT,
-        mensagem: `A API nao respondeu em ${TIMEOUT_MS / 1000} segundos.`,
+        mensagem: `A API não respondeu em ${TIMEOUT_MS / 1000} segundos.`,
         detalhes: { timeout_ms: TIMEOUT_MS },
         causa,
       });
     }
     throw new ErroApi({
       codigo: CODIGO_ERRO_REDE,
-      mensagem: 'Nao foi possivel contatar a API do Radar ENEM.',
+      mensagem: 'Não foi possível contatar a API do StartINEP.',
       detalhes: { url_base: urlBase() },
       causa,
     });
@@ -245,7 +245,7 @@ function postJson(corpo: unknown): RequestInit {
   };
 }
 
-/** Recorte vazio: analise sobre toda a edicao (Req 1.3). */
+/** Recorte vazio: analise sobre toda a edição (Req 1.3). */
 export function recorteVazio(): Recorte {
   return { filtros: {} };
 }
@@ -271,7 +271,7 @@ export function analisar(
  * com motivo (Req 3). Endpoint em implementacao no backend (task 8.2); o cliente
  * ja segue o contrato do design.
  *
- * @throws {ErroApi} `COMPARACAO_SEM_EDICOES_ELEGIVEIS` quando nenhuma edicao
+ * @throws {ErroApi} `COMPARACAO_SEM_EDICOES_ELEGIVEIS` quando nenhuma edição
  *   solicitada e elegivel (Req 3.3).
  */
 export function comparar(
@@ -289,7 +289,7 @@ export function comparar(
  * seriam 27 requisicoes e 27 varreduras da base; aqui e uma. Cada grupo abaixo
  * do limiar volta suprimido, com o valor visivel.
  *
- * @throws {ErroApi} `RECORTE_INDISPONIVEL` quando a edicao nao publica a
+ * @throws {ErroApi} `RECORTE_INDISPONIVEL` quando a edição nao publica a
  *   dimensao pedida (no agrupamento ou no recorte), `EDICAO_SEM_NOTAS`,
  *   `PERFIL_NOTA_NAO_COMBINAVEL`, `EDICAO_AUSENTE`.
  */
@@ -307,17 +307,17 @@ export function listarEdicoes(opcoes?: OpcoesRequisicao): Promise<InfoEdicao[]> 
 
 /**
  * `GET /v1/edicoes/{edicao}/capacidade` — capacidade derivada do contrato,
- * usada pelo formulario para filtrar dimensoes e desabilitar areas sem notas
+ * usada pelo formulário para filtrar dimensoes e desabilitar areas sem notas
  * (Req 4.1/4.6).
  *
- * @throws {ErroApi} `EDICAO_AUSENTE` quando a edicao nao existe na silver.
+ * @throws {ErroApi} `EDICAO_AUSENTE` quando a edição nao existe na silver.
  */
 export function obterCapacidade(
   edicao: number,
   opcoes?: OpcoesRequisicao,
 ): Promise<Capacidade> {
   return requisitar<Capacidade>(
-    `/v1/edicoes/${encodeURIComponent(String(edicao))}/capacidade`,
+    `/v1/edições/${encodeURIComponent(String(edicao))}/capacidade`,
     { method: 'GET' },
     opcoes,
   );

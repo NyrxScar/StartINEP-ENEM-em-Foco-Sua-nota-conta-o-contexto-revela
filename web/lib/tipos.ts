@@ -36,33 +36,33 @@ export type Dimensao =
   | 'escolaridade_pai'
   | 'escolaridade_mae';
 
-/** Rotulos legiveis por humano para cada dimensao (uso do formulario, 12.2). */
+/** Rotulos legiveis por humano para cada dimensao (uso do formulário, 12.2). */
 export const ROTULOS_DIMENSAO: Record<Dimensao, string> = {
-  regiao: 'Regiao',
+  regiao: 'Região',
   uf_prova: 'UF da prova',
-  municipio_prova: 'Municipio da prova',
+  municipio_prova: 'Município da prova',
   tipo_escola: 'Tipo de escola',
-  dependencia_adm_escola: 'Dependencia administrativa',
-  localizacao_escola: 'Localizacao da escola',
-  codigo_escola: 'Codigo INEP da escola',
+  dependencia_adm_escola: 'Dependência administrativa',
+  localizacao_escola: 'Localização da escola',
+  codigo_escola: 'Código INEP da escola',
   renda_familiar: 'Renda familiar',
-  cor_raca: 'Cor/raca',
+  cor_raca: 'Cor/raça',
   escolaridade_pai: 'Escolaridade do pai',
   escolaridade_mae: 'Escolaridade da mae',
 };
 
 /** Rotulos legiveis por humano para cada area. */
 export const ROTULOS_AREA: Record<Area, string> = {
-  cn: 'Ciencias da Natureza',
-  ch: 'Ciencias Humanas',
-  lc: 'Linguagens e Codigos',
+  cn: 'Ciências da Natureza',
+  ch: 'Ciências Humanas',
+  lc: 'Linguagens e Códigos',
   mt: 'Matematica',
   redacao: 'Redacao',
 };
 
 /**
  * Conjunto de filtros aplicados de forma conjuntiva (AND).
- * `filtros` vazio significa "sem recorte" (toda a edicao) — Req 1.3/1.4.
+ * `filtros` vazio significa "sem recorte" (toda a edição) — Req 1.3/1.4.
  */
 export interface Recorte {
   filtros: Partial<Record<Dimensao, string>>;
@@ -107,7 +107,7 @@ export interface Distribuicao {
   quantis: Quantis;
 }
 
-/** Capacidade analitica de uma edicao (Req 2.1/2.5). */
+/** Capacidade analitica de uma edição (Req 2.1/2.5). */
 export interface Capacidade {
   edicao: number;
   dimensoes_suportadas: Dimensao[];
@@ -117,7 +117,7 @@ export interface Capacidade {
 
 /**
  * Linhagem de uma resposta (Req 5.1). As chaves de `manifestos` e `datas_carga`
- * sao a edicao serializada como string (ex.: `"2023"`); os valores sao anulaveis
+ * sao a edição serializada como string (ex.: `"2023"`); os valores sao anulaveis
  * porque a silver e seus manifestos sao contrato de entrada externo.
  */
 export interface Linhagem {
@@ -190,7 +190,7 @@ export interface ResultadoComparacao {
   omissoes: OmissaoEdicao[];
 }
 
-/** Metadados de uma edicao disponivel na silver (`GET /v1/edicoes` — Req 5.2). */
+/** Metadados de uma edição disponivel na silver (`GET /v1/edicoes` — Req 5.2). */
 export interface InfoEdicao {
   edicao: number;
   manifesto_id: string | null;
