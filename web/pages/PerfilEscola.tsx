@@ -4,7 +4,7 @@
  * O que esta secao **nao** e, e por que:
  *
  * Nao e um ranking de escolas. Os microdados do ENEM publicam o codigo INEP da
- * instituicao apenas na edicao 2024, e nunca o nome dela. Mesmo em 2024, cerca
+ * instituicao apenas na edição 2024, e nunca o nome dela. Mesmo em 2024, cerca
  * de metade das escolas fica abaixo do limiar de divulgacao e some da resposta.
  * Uma lista ordenada por nota, alem de incompleta, premiaria escola que
  * seleciona aluno na entrada — exatamente o efeito que levou o INEP a parar de
@@ -15,7 +15,7 @@
  * INEP para quem ja sabe qual escola procura.
  *
  * Um aviso permanece na tela: estes recortes cobrem apenas quem declara vinculo
- * escolar — entre um quinto e um terco dos participantes, conforme a edicao. Ler
+ * escolar — entre um quinto e um terco dos participantes, conforme a edição. Ler
  * "escola publica tem mediana X" como retrato da rede publica inteira seria
  * errado, e a tela diz isso.
  */
@@ -65,7 +65,7 @@ export default function PerfilEscola() {
   const [dimensao, setDimensao] = useState<Dimensao>('dependencia_adm_escola');
   const [codigo, setCodigo] = useState('');
 
-  // Primeira edicao com notas assim que a lista chega.
+  // Primeira edição com notas assim que a lista chega.
   useEffect(() => {
     if (edicao !== null || edicoes.length === 0) return;
     const comNotas = edicoes.find((info) => info.capacidade.possui_notas);
@@ -80,7 +80,7 @@ export default function PerfilEscola() {
   const disponiveis = DIMENSOES_PERFIL_ESCOLA.filter((d) => suportadas.includes(d));
   const temCodigoEscola = suportadas.includes('codigo_escola');
 
-  // Se a edicao escolhida nao sustenta a dimensao atual, cai para a primeira
+  // Se a edição escolhida nao sustenta a dimensao atual, cai para a primeira
   // que ela sustenta — em vez de deixar a tela pedir algo impossivel.
   useEffect(() => {
     if (disponiveis.length > 0 && !disponiveis.includes(dimensao)) {
@@ -123,29 +123,14 @@ export default function PerfilEscola() {
     <>
       <CabecalhoPagina
         titulo="Perfil de escola"
-        descricao="Como a nota se distribui entre os tipos de escola, redes e localizacoes. Nao ha ranking de instituicoes aqui, e a razao esta explicada abaixo."
+        descricao="Como a nota se distribui entre os tipos de escola, redes e localizacoes. Não há ranking de instituicoes aqui, e a razao esta explicada abaixo."
       />
 
-      <div className="space-y-6">
-        {/* O aviso de cobertura vem antes de qualquer numero, de proposito. */}
-        <div className="flex items-start gap-3 rounded-[4px] border border-line bg-paper px-5 py-4">
-          <TriangleAlert
-            size={17}
-            aria-hidden="true"
-            strokeWidth={1.75}
-            className="mt-0.5 shrink-0 text-ink-40"
-          />
-          <p className="prosa text-sm leading-relaxed text-ink-80">
-            Estes recortes so existem para quem declara vinculo escolar, o que cobre
-            entre um quinto e um terco dos participantes conforme a edicao. As
-            distribuicoes abaixo descrevem esse subconjunto — nao a rede de ensino
-            inteira, nem todos os inscritos.
-          </p>
-        </div>
-
-        <Cartao titulo="Parametros" descricao="A distribuicao e recalculada a cada mudanca.">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+        <div className="xl:sticky xl:top-6">
+        <Cartao titulo="Parametros" descricao="A distribuição e recalculada a cada mudanca.">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Campo id={`${base}-edicao`} rotulo="Edicao">
+            <Campo id={`${base}-edição`} rotulo="Edição">
               {(props) => (
                 <Selecao
                   {...props}
@@ -167,7 +152,7 @@ export default function PerfilEscola() {
               )}
             </Campo>
 
-            <Campo id={`${base}-area`} rotulo="Area">
+            <Campo id={`${base}-área`} rotulo="Área">
               {(props) => (
                 <Selecao {...props} value={area} onChange={(e) => setArea(e.target.value as Area)}>
                   {TODAS_AREAS.map((v) => (
@@ -180,11 +165,11 @@ export default function PerfilEscola() {
             </Campo>
 
             <Campo
-              id={`${base}-dimensao`}
+              id={`${base}-dimensão`}
               rotulo="Quebrar por"
               ajuda={
                 disponiveis.length === 0
-                  ? 'Esta edicao nao publica atributos de escola.'
+                  ? 'Esta edição não publica atributos de escola.'
                   : undefined
               }
             >
@@ -195,7 +180,7 @@ export default function PerfilEscola() {
                   disabled={disponiveis.length === 0}
                   onChange={(e) => setDimensao(e.target.value as Dimensao)}
                 >
-                  {disponiveis.length === 0 && <option value="">Indisponivel</option>}
+                  {disponiveis.length === 0 && <option value="">Indisponível</option>}
                   {disponiveis.map((d) => (
                     <option key={d} value={d}>
                       {ROTULOS_DIMENSAO[d]}
@@ -207,8 +192,26 @@ export default function PerfilEscola() {
           </div>
         </Cartao>
 
+        </div>
+        <div className="min-w-0 space-y-6">
+        {/* O aviso de cobertura vem antes de qualquer numero, de proposito. */}
+        <div className="flex items-start gap-3 rounded-[var(--radius-controle)] border border-line bg-paper px-5 py-4">
+          <TriangleAlert
+            size={17}
+            aria-hidden="true"
+            strokeWidth={1.75}
+            className="mt-0.5 shrink-0 text-ink-40"
+          />
+          <p className="prosa text-sm leading-relaxed text-ink-80">
+            Estes recortes só existem para quem declara vínculo escolar, o que cobre
+            entre um quinto e um terco dos participantes conforme a edição. As
+            distribuicoes abaixo descrevem esse subconjunto — não a rede de ensino
+            inteira, nem todos os inscritos.
+          </p>
+        </div>
+
         <p role="status" aria-live="polite" className={perfil.carregando ? '' : 'sr-only'}>
-          {perfil.carregando ? <LinhaCarregando>Calculando a distribuicao...</LinhaCarregando> : ''}
+          {perfil.carregando ? <LinhaCarregando>Calculando a distribuição...</LinhaCarregando> : ''}
         </p>
 
         {perfil.erro !== null && <EstadoErro erro={perfil.erro} />}
@@ -216,14 +219,14 @@ export default function PerfilEscola() {
         {perfil.resultado !== null && !perfil.carregando && (
           <Cartao
             titulo={`${ROTULOS_AREA[area]} por ${ROTULOS_DIMENSAO[dimensao].toLowerCase()}`}
-            descricao={`Edicao ${FORMATO_EDICAO.format(perfil.resultado.edicao)}.`}
+            descricao={`Edição ${FORMATO_EDICAO.format(perfil.resultado.edicao)}.`}
           >
             <GruposExploracao
               grupos={perfil.resultado.grupos}
               rotularValor={rotular}
               descricao={`Distribuicao das notas de ${ROTULOS_AREA[area]} por ${ROTULOS_DIMENSAO[
                 dimensao
-              ].toLowerCase()} na edicao ${perfil.resultado.edicao}. ${perfil.resultado.grupos
+              ].toLowerCase()} na edição ${perfil.resultado.edicao}. ${perfil.resultado.grupos
                 .filter((g) => g.quantis !== null)
                 .map(
                   (g) =>
@@ -232,23 +235,26 @@ export default function PerfilEscola() {
                     )}`,
                 )
                 .join('; ')}. Os mesmos numeros estao na tabela a seguir.`}
-              legendaTabela={`Quantis de ${ROTULOS_AREA[area]} por ${ROTULOS_DIMENSAO[dimensao].toLowerCase()}, edicao ${perfil.resultado.edicao}`}
+              legendaTabela={`Quantis de ${ROTULOS_AREA[area]} por ${ROTULOS_DIMENSAO[dimensao].toLowerCase()}, edição ${perfil.resultado.edicao}`}
             />
           </Cartao>
         )}
 
-        {/* Consulta por instituicao: so a edicao com CO_ESCOLA a sustenta. */}
+        {perfil.resultado !== null && <Linhagem linhagem={perfil.resultado.linhagem} />}
+        </div>
+        <div className="xl:col-span-2">
+        {/* Consulta por instituicao: so a edição com CO_ESCOLA a sustenta. */}
         <Cartao
-          titulo="Consultar uma escola pelo codigo INEP"
-          descricao="Uma escola por vez, pelo codigo. Os microdados nao publicam o nome da instituicao, apenas o codigo."
+          titulo="Consultar uma escola pelo código INEP"
+          descricao="Uma escola por vez, pelo código. Os microdados não publicam o nome da instituicao, apenas o código."
           acoes={
             temCodigoEscola ? (
               <Distintivo tom="ativo" ponto>
-                Disponivel nesta edicao
+                Disponível nesta edição
               </Distintivo>
             ) : (
               <Distintivo tom="recusa" ponto>
-                Indisponivel nesta edicao
+                Indisponível nesta edição
               </Distintivo>
             )
           }
@@ -258,8 +264,8 @@ export default function PerfilEscola() {
               <div className="flex flex-wrap items-end gap-3">
                 <div className="min-w-56 flex-1">
                   <Campo
-                    id={`${base}-codigo`}
-                    rotulo="Codigo INEP da escola"
+                    id={`${base}-código`}
+                    rotulo="Código INEP da escola"
                     ajuda="Oito digitos, como aparece no Censo Escolar."
                   >
                     {(props) => (
@@ -285,18 +291,18 @@ export default function PerfilEscola() {
               {escola.erro !== null && <EstadoErro erro={escola.erro} />}
 
               {escola.resultado !== null && !escola.carregando && (
-                <div className="rounded-[4px] border border-line bg-paper px-5 py-4">
+                <div className="rounded-[var(--radius-controle)] border border-line bg-paper px-5 py-4">
                   {grupoEscola == null ? (
                     <p className="prosa text-sm text-ink-80">
                       Nenhum participante com nota de {ROTULOS_AREA[area]} nesta escola na
                       edicao {FORMATO_EDICAO.format(escola.resultado.edicao)}. Confira o
-                      codigo, ou experimente outra area.
+                      código, ou experimente outra área.
                     </p>
                   ) : grupoEscola.quantis === null ? (
                     <p className="prosa text-sm text-ink-80">
                       A escola <strong className="text-ink">{grupoEscola.valor}</strong> tem
-                      participantes nesta edicao, mas em numero pequeno demais para divulgar
-                      a distribuicao com seguranca. Nenhum numero e exibido — e assim que a
+                      participantes nesta edição, mas em número pequeno demais para divulgar
+                      a distribuição com seguranca. Nenhum número e exibido — e assim que a
                       desidentificacao dos microdados e respeitada.
                     </p>
                   ) : (
@@ -305,7 +311,7 @@ export default function PerfilEscola() {
                         {
                           r: 'Escola',
                           v: grupoEscola.valor,
-                          n: 'codigo INEP',
+                          n: 'código INEP',
                           numerico: false,
                         },
                         {
@@ -358,7 +364,7 @@ export default function PerfilEscola() {
               />
               <p className="prosa text-sm leading-relaxed text-ink-80">
                 A edicao {edicao !== null ? FORMATO_EDICAO.format(edicao) : 'selecionada'} nao
-                publica o codigo da instituicao. O INEP havia retirado essa coluna dos
+                publica o código da instituicao. O INEP havia retirado essa coluna dos
                 microdados do ENEM e{' '}
                 {edicaoComCodigo !== undefined ? (
                   <>
@@ -366,17 +372,17 @@ export default function PerfilEscola() {
                     <strong className="font-semibold text-ink">
                       {FORMATO_EDICAO.format(edicaoComCodigo.edicao)}
                     </strong>
-                    . Troque a edicao acima para consultar por escola.
+                    . Troque a edição acima para consultar por escola.
                   </>
                 ) : (
-                  <>nenhuma edicao carregada nesta instalacao a traz de volta.</>
+                  <>nenhuma edição carregada nesta instalação a traz de volta.</>
                 )}
               </p>
             </div>
           )}
         </Cartao>
 
-        {perfil.resultado !== null && <Linhagem linhagem={perfil.resultado.linhagem} />}
+        </div>
       </div>
     </>
   );
