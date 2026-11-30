@@ -9,9 +9,9 @@
  *   um 422 vindo de longe. Por isso cada caso afirma as tres consequencias
  *   juntas: mensagem anunciada, `aria-invalid` no campo e `analisar` **nao**
  *   chamado.
- * - **A capacidade da edicao remove o impossivel da tela** (Req 4.6): dimensao
+ * - **A capacidade da edição remove o impossivel da tela** (Req 4.6): dimensao
  *   nao suportada nao aparece, perfil nao combinavel com nota nao aparece, e
- *   edicao sem notas desabilita a submissao com a razao visivel e associada ao
+ *   edicao sem notas desabilita a submissão com a razao visivel e associada ao
  *   botao.
  *
  * As consultas sao por rotulo e por papel de proposito: se um `<label htmlFor>`
@@ -47,9 +47,9 @@ vi.mock('@/lib/api', async (importOriginal) => {
 });
 
 const ROTULO_NOTA = 'Sua nota (de 0 a 1000)';
-const NOME_ENVIO = 'Ver minha posicao';
+const NOME_ENVIO = 'Ver minha posição';
 
-/** Monta o formulario e espera o catalogo/capacidade assentarem. */
+/** Monta o formulário e espera o catalogo/capacidade assentarem. */
 async function montar() {
   const onResultado = vi.fn();
   const onErro = vi.fn();
@@ -72,18 +72,18 @@ async function montar() {
 }
 
 describe('validarNota', () => {
-  it('recusa texto vazio, nao numerico e fora de 0..1000', () => {
+  it('recusa texto vazio, não numerico e fora de 0..1000', () => {
     expect(validarNota('')).toEqual({
       ok: false,
-      mensagem: 'Informe sua nota para calcular a posicao.',
+      mensagem: 'Informe sua nota para calcular a posição.',
     });
     expect(validarNota('   ')).toEqual({
       ok: false,
-      mensagem: 'Informe sua nota para calcular a posicao.',
+      mensagem: 'Informe sua nota para calcular a posição.',
     });
     expect(validarNota('abc')).toEqual({
       ok: false,
-      mensagem: 'A nota deve ser um numero, como 623.5.',
+      mensagem: 'A nota deve ser um número, como 623.5.',
     });
     expect(validarNota('-0.1')).toEqual({
       ok: false,
@@ -102,8 +102,8 @@ describe('validarNota', () => {
   });
 });
 
-describe('FormularioAnalise — validacao de nota (Req 4.2)', () => {
-  it('nota acima de 1000 produz erro acessivel e nao chama a API', async () => {
+describe('FormularioAnalise — validação de nota (Req 4.2)', () => {
+  it('nota acima de 1000 produz erro acessivel e não chama a API', async () => {
     prepararApi();
     const usuario = userEvent.setup();
     await montar();
@@ -122,7 +122,7 @@ describe('FormularioAnalise — validacao de nota (Req 4.2)', () => {
     expect(analisarMock).not.toHaveBeenCalled();
   });
 
-  it('nota negativa nao chama a API', async () => {
+  it('nota negativa não chama a API', async () => {
     prepararApi();
     const usuario = userEvent.setup();
     await montar();
@@ -136,7 +136,7 @@ describe('FormularioAnalise — validacao de nota (Req 4.2)', () => {
     expect(analisarMock).not.toHaveBeenCalled();
   });
 
-  it('submissao sem nota exibe o pedido de preenchimento', async () => {
+  it('submissão sem nota exibe o pedido de preenchimento', async () => {
     prepararApi();
     const usuario = userEvent.setup();
     await montar();
@@ -144,7 +144,7 @@ describe('FormularioAnalise — validacao de nota (Req 4.2)', () => {
     await usuario.click(screen.getByRole('button', { name: NOME_ENVIO }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Informe sua nota para calcular a posicao.',
+      'Informe sua nota para calcular a posição.',
     );
     expect(analisarMock).not.toHaveBeenCalled();
   });
@@ -172,8 +172,8 @@ describe('FormularioAnalise — validacao de nota (Req 4.2)', () => {
   });
 });
 
-describe('FormularioAnalise — capacidade da edicao (Req 4.6)', () => {
-  it('oferece apenas as dimensoes suportadas pela edicao', async () => {
+describe('FormularioAnalise — capacidade da edição (Req 4.6)', () => {
+  it('oferece apenas as dimensões suportadas pela edição', async () => {
     prepararApi({
       edicoes: [
         criarInfoEdicao({
@@ -187,14 +187,14 @@ describe('FormularioAnalise — capacidade da edicao (Req 4.6)', () => {
     });
     await montar();
 
-    expect(screen.getByLabelText('Regiao')).toBeInTheDocument();
+    expect(screen.getByLabelText('Região')).toBeInTheDocument();
     expect(screen.getByLabelText('UF da prova')).toBeInTheDocument();
     expect(screen.queryByLabelText('Renda familiar')).toBeNull();
     expect(screen.queryByLabelText('Tipo de escola')).toBeNull();
-    expect(screen.getByText(/Indisponiveis:.*Renda familiar/)).toBeInTheDocument();
+    expect(screen.getByText(/Indisponíveis:.*Renda familiar/)).toBeInTheDocument();
   });
 
-  it('nao oferece dimensoes de perfil quando perfil e nota nao se combinam', async () => {
+  it('não oferece dimensões de perfil quando perfil e nota não se combinam', async () => {
     prepararApi({
       edicoes: [
         criarInfoEdicao({
@@ -208,18 +208,18 @@ describe('FormularioAnalise — capacidade da edicao (Req 4.6)', () => {
     });
     await montar();
 
-    expect(screen.getByLabelText('Regiao')).toBeInTheDocument();
+    expect(screen.getByLabelText('Região')).toBeInTheDocument();
     expect(screen.getByLabelText('Tipo de escola')).toBeInTheDocument();
     expect(screen.queryByLabelText('Renda familiar')).toBeNull();
     expect(screen.queryByLabelText('Cor/raca')).toBeNull();
     expect(screen.queryByLabelText('Escolaridade do pai')).toBeNull();
     expect(screen.queryByLabelText('Escolaridade da mae')).toBeNull();
     expect(
-      screen.getByText(/perfil socioeconomico e as notas estao em arquivos/),
+      screen.getByText(/perfil socioeconomico e as notas estão em arquivos/),
     ).toBeInTheDocument();
   });
 
-  it('desabilita a submissao e exibe a razao quando a edicao nao tem notas', async () => {
+  it('desabilita a submissão e exibe a razão quando a edição não tem notas', async () => {
     prepararApi({
       edicoes: [
         criarInfoEdicao({
@@ -237,7 +237,7 @@ describe('FormularioAnalise — capacidade da edicao (Req 4.6)', () => {
     });
 
     const razao = await screen.findByRole('alert');
-    expect(razao).toHaveTextContent(/A edicao 2025 nao possui notas publicadas/);
+    expect(razao).toHaveTextContent(/A edição 2025 não possui notas publicadas/);
     expect(botao).toHaveAttribute('aria-describedby', razao.id);
 
     await usuario.type(screen.getByLabelText(ROTULO_NOTA), '650');
@@ -246,7 +246,7 @@ describe('FormularioAnalise — capacidade da edicao (Req 4.6)', () => {
   });
 });
 
-describe('FormularioAnalise — requisicao em andamento (Req 4.5)', () => {
+describe('FormularioAnalise — requisição em andamento (Req 4.5)', () => {
   it('anuncia o envio ao pai e bloqueia o botao enquanto consulta', async () => {
     prepararApi();
     const emVoo = deferir<ResultadoAnalise>();

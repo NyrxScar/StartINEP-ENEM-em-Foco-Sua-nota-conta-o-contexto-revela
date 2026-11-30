@@ -33,13 +33,13 @@ function erroApi(
 }
 
 describe('edicoesQueSuportam', () => {
-  it('devolve lista vazia quando o detalhe esta ausente ou nao e lista', () => {
+  it('devolve lista vazia quando o detalhe está ausente ou não é lista', () => {
     expect(edicoesQueSuportam({})).toEqual([]);
     expect(edicoesQueSuportam({ edicoes_que_suportam: null })).toEqual([]);
     expect(edicoesQueSuportam({ edicoes_que_suportam: '2023' })).toEqual([]);
   });
 
-  it('mantem apenas numeros finitos, sem duplicatas e em ordem crescente', () => {
+  it('mantem apenas números finitos, sem duplicatas e em ordem crescente', () => {
     expect(
       edicoesQueSuportam({
         edicoes_que_suportam: [2023, '2022', 2021, 2021, Number.NaN, null, 2022],
@@ -49,23 +49,23 @@ describe('edicoesQueSuportam', () => {
 });
 
 describe('mensagemDe', () => {
-  it('usa a mensagem do envelope para codigos fora do mapa', () => {
-    const mensagem = mensagemDe(erroApi('CODIGO_NOVO_DO_BACKEND', {}, 'Algo especifico.'));
-    expect(mensagem.titulo).toBe('Nao foi possivel concluir a analise');
+  it('usa a mensagem do envelope para códigos fora do mapa', () => {
+    const mensagem = mensagemDe(erroApi('CODIGO_NOVO_DO_BACKEND', {}, 'Algo específico.'));
+    expect(mensagem.titulo).toBe('Não foi possível concluir a análise');
   });
 
   it('nomeia cada estado conhecido', () => {
     expect(mensagemDe(erroApi('RECORTE_INDISPONIVEL')).titulo).toBe(
-      'Este recorte nao esta disponivel nesta edicao',
+      'Este recorte não está disponível nesta edição',
     );
     expect(mensagemDe(erroApi('EDICAO_SEM_NOTAS')).titulo).toBe(
-      'Esta edicao nao tem notas publicadas',
+      'Esta edição não tem notas publicadas',
     );
     expect(mensagemDe(erroApi('PERFIL_NOTA_NAO_COMBINAVEL')).titulo).toBe(
-      'Nesta edicao perfil e notas nao podem ser cruzados',
+      'Nesta edição perfil e notas não podem ser cruzados',
     );
     expect(mensagemDe(erroApi(CODIGO_ERRO_REDE)).titulo).toBe(
-      'Nao conseguimos falar com a API',
+      'Não conseguimos falar com a API',
     );
     expect(mensagemDe(erroApi(CODIGO_TIMEOUT)).titulo).toBe(
       'A consulta demorou mais do que o esperado',
@@ -76,8 +76,8 @@ describe('mensagemDe', () => {
   });
 });
 
-describe('EstadoErro — recorte indisponivel (Req 4.3)', () => {
-  it('explica o recorte e indica as edicoes que o suportam', () => {
+describe('EstadoErro — recorte indisponível (Req 4.3)', () => {
+  it('explica o recorte e indica as edições que o suportam', () => {
     render(
       <EstadoErro
         erro={erroApi('RECORTE_INDISPONIVEL', {
@@ -90,16 +90,16 @@ describe('EstadoErro — recorte indisponivel (Req 4.3)', () => {
 
     const alerta = screen.getByRole('alert');
     expect(
-      screen.getByRole('heading', { name: 'Este recorte nao esta disponivel nesta edicao' }),
+      screen.getByRole('heading', { name: 'Este recorte não está disponível nesta edição' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/O recorte por Renda familiar nao existe nos dados publicados na edicao 2024/),
+      screen.getByText(/O recorte por Renda familiar não existe nos dados publicados na edição 2024/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/nas edicoes 2022 e 2023/)).toBeInTheDocument();
+    expect(screen.getByText(/nas edições 2022 e 2023/)).toBeInTheDocument();
     expect(alerta).toHaveTextContent('Codigo do erro: RECORTE_INDISPONIVEL');
   });
 
-  it('sem edicoes que suportem, orienta a remover o filtro', () => {
+  it('sem edições que suportem, orienta a remover o filtro', () => {
     render(
       <EstadoErro
         erro={erroApi('RECORTE_INDISPONIVEL', {
@@ -110,34 +110,34 @@ describe('EstadoErro — recorte indisponivel (Req 4.3)', () => {
     );
 
     expect(
-      screen.getByText(/Nenhuma edicao disponivel na base publica este recorte/),
+      screen.getByText(/Nenhuma edição disponível na base publica este recorte/),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/O recorte por Escolaridade do pai nao existe nos dados publicados nesta edicao/),
+      screen.getByText(/O recorte por Escolaridade do pai não existe nos dados publicados nesta edição/),
     ).toBeInTheDocument();
   });
 
-  it('uma unica edicao e anunciada no singular', () => {
+  it('uma única edição e anunciada no singular', () => {
     render(
       <EstadoErro
         erro={erroApi('RECORTE_INDISPONIVEL', { edicoes_que_suportam: [2022] })}
       />,
     );
-    expect(screen.getByText(/na edicao 2022\. Troque a edicao/)).toBeInTheDocument();
+    expect(screen.getByText(/na edição 2022\. Troque a edição/)).toBeInTheDocument();
   });
 });
 
-describe('EstadoErro — limitacoes da edicao (Req 4.3)', () => {
-  it('edicao sem notas orienta a trocar de edicao', () => {
+describe('EstadoErro — limitações da edição (Req 4.3)', () => {
+  it('edição sem notas orienta a trocar de edição', () => {
     render(<EstadoErro erro={erroApi('EDICAO_SEM_NOTAS', { edicao: 2025 })} />);
 
-    expect(screen.getByText(/Os microdados na edicao 2025/)).toBeInTheDocument();
+    expect(screen.getByText(/Os microdados na edição 2025/)).toBeInTheDocument();
     expect(
-      screen.getByText(/Escolha uma edicao com notas publicadas para ver seu percentil/),
+      screen.getByText(/Escolha uma edição com notas publicadas para ver seu percentil/),
     ).toBeInTheDocument();
   });
 
-  it('perfil nao combinavel orienta a remover os filtros de perfil', () => {
+  it('perfil não combinável orienta a remover os filtros de perfil', () => {
     render(<EstadoErro erro={erroApi('PERFIL_NOTA_NAO_COMBINAVEL', { edicao: 2024 })} />);
 
     expect(screen.getByText(/Remova os filtros de perfil/)).toBeInTheDocument();
@@ -145,13 +145,13 @@ describe('EstadoErro — limitacoes da edicao (Req 4.3)', () => {
 });
 
 describe('EstadoErro — falhas de transporte (Req 4.3)', () => {
-  it('erro de rede nao expoe a URL nem o corpo da falha', () => {
+  it('erro de rede não expoe a URL nem o corpo da falha', () => {
     render(
       <EstadoErro
         erro={
           new ErroApi({
             codigo: CODIGO_ERRO_REDE,
-            mensagem: 'Nao foi possivel contatar a API do Radar ENEM.',
+            mensagem: 'Não foi possível contatar a API do StartINEP.',
             detalhes: { url_base: 'http://localhost:8000' },
           })
         }
@@ -159,7 +159,7 @@ describe('EstadoErro — falhas de transporte (Req 4.3)', () => {
     );
 
     const alerta = screen.getByRole('alert');
-    expect(screen.getByText(/A requisicao nao chegou ao servico de analise/)).toBeInTheDocument();
+    expect(screen.getByText(/A requisição não chegou ao serviço de análise/)).toBeInTheDocument();
     expect(alerta.textContent).not.toContain('url_base');
     expect(alerta.textContent).not.toContain('localhost');
   });
@@ -170,7 +170,7 @@ describe('EstadoErro — falhas de transporte (Req 4.3)', () => {
         erro={
           new ErroApi({
             codigo: CODIGO_TIMEOUT,
-            mensagem: 'A API nao respondeu em 30 segundos.',
+            mensagem: 'A API não respondeu em 30 segundos.',
             detalhes: { timeout_ms: 30_000 },
           })
         }
@@ -178,12 +178,12 @@ describe('EstadoErro — falhas de transporte (Req 4.3)', () => {
     );
 
     const alerta = screen.getByRole('alert');
-    expect(screen.getByText(/A API nao respondeu em 30 segundos/)).toBeInTheDocument();
+    expect(screen.getByText(/A API não respondeu em 30 segundos/)).toBeInTheDocument();
     expect(alerta.textContent).not.toContain('timeout_ms');
     expect(alerta.textContent).not.toContain('30000');
   });
 
-  it('codigo desconhecido exibe a mensagem do envelope em vez de engoli-la', () => {
+  it('código desconhecido exibe a mensagem do envelope em vez de engoli-la', () => {
     render(<EstadoErro erro={erroApi('CAPACIDADE_INDETERMINADA', {}, 'Contrato ilegivel.')} />);
 
     expect(screen.getByText('Contrato ilegivel.')).toBeInTheDocument();

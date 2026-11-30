@@ -20,7 +20,7 @@ import Linhagem, { formatarDataCarga, itensDaLinhagem } from '@/components/Linha
 import { criarLinhagem } from '../test/fixtures';
 
 describe('formatarDataCarga', () => {
-  it('devolve null para ausencia, vazio e data nao interpretavel', () => {
+  it('devolve null para ausencia, vazio e data não interpretavel', () => {
     expect(formatarDataCarga(null)).toBeNull();
     expect(formatarDataCarga(undefined)).toBeNull();
     expect(formatarDataCarga('')).toBeNull();
@@ -37,7 +37,7 @@ describe('formatarDataCarga', () => {
 });
 
 describe('itensDaLinhagem', () => {
-  it('ordena as edicoes e resolve manifesto e data de cada uma', () => {
+  it('ordena as edições e resolve manifesto e data de cada uma', () => {
     const itens = itensDaLinhagem(
       criarLinhagem({
         edicoes: [2023, 2021, 2022],
@@ -56,13 +56,13 @@ describe('itensDaLinhagem', () => {
 });
 
 describe('Linhagem — origem dos dados (Req 5.3)', () => {
-  it('lista edicao, data de carga e manifesto', () => {
+  it('lista edição, data de carga e manifesto', () => {
     render(<Linhagem linhagem={criarLinhagem()} />);
 
     const bloco = screen.getByRole('region', { name: 'Origem dos dados' });
     const itens = within(bloco).getAllByRole('listitem');
     expect(itens).toHaveLength(1);
-    expect(within(bloco).getByText('Edicao 2023')).toBeInTheDocument();
+    expect(within(bloco).getByText('Edição 2023')).toBeInTheDocument();
     expect(within(bloco).getByText(/dados carregados em 12 de mar/)).toBeInTheDocument();
     expect(within(bloco).getByText('sha256:abc123')).toBeInTheDocument();
   });
@@ -79,20 +79,20 @@ describe('Linhagem — origem dos dados (Req 5.3)', () => {
     );
 
     const bloco = screen.getByRole('region', { name: 'Origem dos dados' });
-    expect(within(bloco).getByText(/data de carga nao disponivel/)).toBeInTheDocument();
+    expect(within(bloco).getByText(/data de carga não disponível/)).toBeInTheDocument();
     expect(
-      within(bloco).getByText(/Manifesto nao disponivel nesta instalacao/),
+      within(bloco).getByText(/Manifesto não disponível nesta instalacao/),
     ).toBeInTheDocument();
     expect(bloco.textContent).not.toContain('null');
     expect(bloco.textContent).not.toContain('undefined');
     expect(bloco.textContent).not.toContain('Invalid Date');
   });
 
-  it('linhagem sem edicoes diz que a resposta nao informou a origem', () => {
+  it('linhagem sem edições diz que a resposta não informou a origem', () => {
     render(<Linhagem linhagem={criarLinhagem({ edicoes: [] })} />);
 
     expect(
-      screen.getByText(/A resposta nao informou quais edicoes fundamentam este resultado/),
+      screen.getByText(/A resposta não informou quais edições fundamentam este resultado/),
     ).toBeInTheDocument();
     expect(screen.queryByRole('list')).toBeNull();
   });

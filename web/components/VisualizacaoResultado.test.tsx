@@ -31,11 +31,11 @@ import {
 describe('estimarPosicao', () => {
   const faixas = criarFaixas(); // 10 / 30 / 40 / 20 pessoas, total 100
 
-  it('nao posiciona nada quando nao ha histograma', () => {
+  it('não posiciona nada quando não há histograma', () => {
     expect(estimarPosicao([], 50)).toBeNull();
   });
 
-  it('nao posiciona nada quando todas as contagens sao zero', () => {
+  it('não posiciona nada quando todas as contagens são zero', () => {
     const vazias: FaixaHistograma[] = [
       { limite_inferior: 0, limite_superior: 500, contagem: 0 },
       { limite_inferior: 500, limite_superior: 1000, contagem: 0 },
@@ -43,7 +43,7 @@ describe('estimarPosicao', () => {
     expect(estimarPosicao(vazias, 50)).toBeNull();
   });
 
-  it('interpola a posicao dentro da faixa que contem o percentil', () => {
+  it('interpola a posição dentro da faixa que contem o percentil', () => {
     // Cumulativo 10/40/80/100; o percentil 72,5 cai na terceira faixa.
     expect(estimarPosicao(faixas, 72.5)).toEqual({
       indice: 2,
@@ -52,7 +52,7 @@ describe('estimarPosicao', () => {
     });
   });
 
-  it('ancora os extremos no inicio da primeira e no fim da ultima faixa', () => {
+  it('ancora os extremos no inicio da primeira e no fim da última faixa', () => {
     expect(estimarPosicao(faixas, 0)).toEqual({ indice: 0, fracao: 0, nota: 300 });
     expect(estimarPosicao(faixas, 100)).toEqual({ indice: 3, fracao: 1, nota: 700 });
   });
@@ -64,30 +64,30 @@ describe('estimarPosicao', () => {
 });
 
 describe('VisualizacaoResultado — equivalente textual (Req 4.4)', () => {
-  it('descreve a distribuicao em prosa e em tabelas, alem do grafico', () => {
+  it('descreve a distribuição em prosa e em tabelas, além do gráfico', () => {
     render(<VisualizacaoResultado resultado={criarResultado()} />);
 
     expect(
-      screen.getByText(/Sua nota de Ciencias da Natureza esta acima de 72,5%/),
+      screen.getByText(/Sua nota de Ciências da Natureza está acima de 72,5%/),
     ).toBeInTheDocument();
 
     const grafico = screen.getByRole('img', {
-      name: /Histograma das notas de Ciencias da Natureza na edicao 2023/,
+      name: /Histograma das notas de Ciências da Natureza na edição 2023/,
     });
-    expect(grafico).toHaveAccessibleName(/Os mesmos numeros estao nas tabelas a seguir/);
+    expect(grafico).toHaveAccessibleName(/Os mesmos números estão nas tabelas a seguir/);
 
     const quantis = screen.getByRole('table', { name: /Quantis das notas/ });
-    expect(within(quantis).getByRole('rowheader', { name: 'Menor nota (minimo)' })).toBeInTheDocument();
+    expect(within(quantis).getByRole('rowheader', { name: 'Menor nota (mínimo)' })).toBeInTheDocument();
     expect(within(quantis).getByRole('cell', { name: '300,0' })).toBeInTheDocument();
     expect(within(quantis).getByRole('rowheader', { name: 'Mediana' })).toBeInTheDocument();
     expect(within(quantis).getByRole('cell', { name: '520,0' })).toBeInTheDocument();
     expect(within(quantis).getByRole('cell', { name: '700,0' })).toBeInTheDocument();
   });
 
-  it('detalha cada faixa do grafico e marca a faixa da propria nota', () => {
+  it('detalha cada faixa do gráfico e marca a faixa da propria nota', () => {
     render(<VisualizacaoResultado resultado={criarResultado()} />);
 
-    expect(screen.getByText('Numeros de cada faixa do grafico')).toBeInTheDocument();
+    expect(screen.getByText('Números de cada faixa do gráfico')).toBeInTheDocument();
 
     const faixas = screen.getByRole('table', { name: /por faixa no grupo comparado/ });
     expect(within(faixas).getByRole('rowheader', { name: '300,0 a 400,0' })).toBeInTheDocument();
@@ -99,14 +99,14 @@ describe('VisualizacaoResultado — equivalente textual (Req 4.4)', () => {
     expect(marcadores).toHaveLength(1);
   });
 
-  it('sem faixas, os quantis ainda descrevem a distribuicao', () => {
+  it('sem faixas, os quantis ainda descrevem a distribuição', () => {
     render(
       <VisualizacaoResultado
         resultado={criarResultado({ distribuicao: criarDistribuicao({ faixas: [] }) })}
       />,
     );
 
-    expect(screen.getByText(/O histograma nao esta disponivel para este recorte/)).toBeInTheDocument();
+    expect(screen.getByText(/O histograma não está disponível para este recorte/)).toBeInTheDocument();
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.getByRole('table', { name: /Quantis das notas/ })).toBeInTheDocument();
     expect(screen.queryByRole('table', { name: /por faixa/ })).toBeNull();
@@ -114,16 +114,16 @@ describe('VisualizacaoResultado — equivalente textual (Req 4.4)', () => {
 });
 
 describe('VisualizacaoResultado — amostra insuficiente (Req 4.4)', () => {
-  it('explica a supressao e nao expoe percentil, quantis nem contagens', () => {
+  it('explica a supressao e não expoe percentil, quantis nem contagens', () => {
     render(<VisualizacaoResultado resultado={criarResultadoSuprimido()} />);
 
     const aviso = screen.getByRole('status');
-    expect(aviso).toHaveTextContent(/pequeno demais para divulgar a distribuicao com seguranca/);
+    expect(aviso).toHaveTextContent(/pequeno demais para divulgar a distribuição com seguranca/);
     expect(aviso).toHaveTextContent(/Escolha um recorte mais amplo/);
 
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByRole('img')).toBeNull();
-    expect(screen.queryByText(/esta acima de/)).toBeNull();
-    expect(screen.queryByText(/pessoas com nota valida/)).toBeNull();
+    expect(screen.queryByText(/está acima de/)).toBeNull();
+    expect(screen.queryByText(/pessoas com nota válida/)).toBeNull();
   });
 });
