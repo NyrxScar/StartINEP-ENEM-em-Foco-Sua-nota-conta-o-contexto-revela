@@ -1,5 +1,5 @@
 /**
- * `Campo`, `Entrada` e `Selecao` — controles de formulario.
+ * `Campo`, `Entrada` e `Selecao` — controles de formulário.
  *
  * `Campo` e o involucro que garante o que nao pode ser esquecido: um `<label>`
  * ligado pelo `htmlFor`, o texto de ajuda e a mensagem de erro referenciados
@@ -11,7 +11,7 @@
 import type { InputHTMLAttributes, Ref, ReactNode, SelectHTMLAttributes } from 'react';
 
 const CONTROLE =
-  'w-full rounded-[4px] border border-line-forte bg-surface px-3 py-2 text-sm ' +
+  'w-full rounded-[var(--radius-controle)] border border-line-forte bg-surface px-3 py-2 text-sm ' +
   'text-ink transition-colors duration-150 placeholder:text-ink-40 ' +
   'hover:border-ink-40 focus:border-coorte disabled:cursor-not-allowed ' +
   'disabled:bg-paper disabled:text-ink-40 aria-[invalid=true]:border-vinho';
@@ -61,7 +61,7 @@ export function Campo({ id, rotulo, ajuda, erro, children }: CampoProps) {
 
 /**
  * `ref` e declarado explicitamente: no React 19 componentes de funcao recebem
- * `ref` como prop comum, mas `InputHTMLAttributes` nao o inclui, e o formulario
+ * `ref` como prop comum, mas `InputHTMLAttributes` nao o inclui, e o formulário
  * precisa dele para mover o foco ao campo invalido.
  */
 export interface EntradaProps extends InputHTMLAttributes<HTMLInputElement> {

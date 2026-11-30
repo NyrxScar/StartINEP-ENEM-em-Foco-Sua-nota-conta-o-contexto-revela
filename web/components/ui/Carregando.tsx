@@ -11,7 +11,7 @@ export function Esqueleto({ className = '' }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-[4px] bg-line/70 motion-reduce:animate-none ${className}`}
+      className={`animate-pulse rounded-[var(--radius-controle)] bg-line/70 motion-reduce:animate-none ${className}`}
     />
   );
 }
