@@ -1,51 +1,66 @@
 /**
- * Fonte unica dos tokens de design do Radar ENEM (Tailwind v4, bloco `@theme`).
+ * Fonte unica dos tokens de design do StartINEP — ENEM em Foco (Tailwind v4,
+ * bloco `@theme`).
  *
- * A paleta de graficos foi validada com o verificador de acessibilidade de
- * dados (banda de luminosidade, piso de croma, separacao para daltonismo em
- * protanopia/deuteranopia/tritanopia, piso de visao normal e contraste contra a
- * superficie), nos dois modos. Trocar um destes hex exige revalidar.
+ * Direcao: papel creme e off-white, tinta espresso, cantos generosos e uma
+ * paleta de destaque em coral/terracota. As categorias usam azul, mostarda,
+ * lilas e verde.
  *
- * A regra de uso do ocre e deliberada: ele marca **a posicao da pessoa** e nada
- * mais — a linha do marcador, o numeral do percentil e a regua do item ativo na
- * navegacao. Ele nunca preenche um botao nem vira gradiente decorativo; e o
- * unico ponto quente da interface justamente para que signifique algo.
+ * Paleta de graficos validada com `dataviz/scripts/validate_palette.js`
+ * (superficie #fffdf8, modo claro):
+ *   - categorias, ordem fixa: azul #2f6aa3 · mostarda #b07d0c · lilas #8a6fc4 ·
+ *     verde #3f8f57. Passam em todos os criterios para pares adjacentes (ordem
+ *     importa: mostarda e verde nao podem ser vizinhos). Em modo "todos os
+ *     pares" (dispersao, mapa) a serie cai para 2 cores ou faceta.
+ *   - destaque da pessoa: coral/terracota #b84a2e. Passa contra o azul (ΔE CVD
+ *     17.6, normal 25.0) e contra o contraste minimo de 3:1. NAO deve dividir o
+ *     mesmo grafico com as categorias: no modo "todos os pares" o conjunto
+ *     reprova.
+ *
+ * Trocar um hex de grafico exige rodar o validador de novo.
  */
 
 @import 'tailwindcss';
 
 @theme {
-  /* Base institucional: tinta petroleo, papel frio. */
-  --color-ink: #0c2b33;
-  --color-ink-80: #2a4c54;
-  --color-ink-60: #5a777d;
-  --color-ink-40: #8ea5a9;
-  --color-paper: #f4f7f6;
-  --color-surface: #ffffff;
-  --color-line: #dce6e4;
-  --color-line-forte: #c2d2cf;
+  /* Tinta espresso sobre papel creme. */
+  --color-ink: #2e2620;
+  --color-ink-80: #4d4037;
+  --color-ink-60: #66574a;
+  --color-ink-40: #76675a;
+  --color-paper: #f6f0e6;
+  --color-surface: #fffdf8;
+  --color-line: #e7dccb;
+  --color-line-forte: #d4c5ae;
 
-  /* Serie categorica dos graficos — modo claro. */
-  --color-coorte: #00899b;
-  --color-voce: #bf5a00;
-  --color-serie-3: #6247d6;
-  --color-serie-4: #a3216f;
+  /* Destaque da pessoa: coral/terracota. Marca a posicao da nota e o item
+     ativo, e nunca preenche botao nem fundo decorativo. */
+  --color-voce: #b84a2e;
+  --color-voce-fraco: #f7e0d6;
 
-  /* Preenchimentos fracos derivados, para areas grandes. */
-  --color-coorte-fraco: #d4ebef;
-  --color-voce-fraco: #f6e4d3;
+  /* Categorias, em ordem fixa. */
+  --color-coorte: #2f6aa3; /* azul — grupo comparado */
+  --color-coorte-fraco: #dde8f3;
+  --color-serie-2: #b07d0c; /* mostarda */
+  --color-serie-2-fraco: #f5ead0;
+  --color-serie-3: #8a6fc4; /* lilas */
+  --color-serie-3-fraco: #ebe4f6;
+  --color-serie-4: #3f8f57; /* verde */
+  --color-serie-4-fraco: #dcefe1;
 
-  /* Recusas fundamentadas (supressao por privacidade, dados nao combinaveis).
-     Vinho, nao vermelho de semaforo: o servico nao quebrou, ele se recusou. */
-  --color-vinho: #7a1f3d;
-  --color-vinho-fraco: #f7e8ed;
+  /* Recusa fundamentada (supressao por privacidade, dados nao combinaveis).
+     Vinho: o servico nao falhou, ele se recusou. */
+  --color-vinho: #8c2f4a;
+  --color-vinho-fraco: #f6e4e9;
 
-  --font-display: 'Zilla Slab', Georgia, serif;
-  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
-  --radius-cartao: 4px;
-  --shadow-cartao: 0 1px 2px rgb(12 43 51 / 0.06), 0 1px 1px rgb(12 43 51 / 0.04);
-  --shadow-elevado: 0 8px 24px rgb(12 43 51 / 0.12);
+  --radius-cartao: 22px;
+  --radius-controle: 10px;
+  --shadow-cartao: 0 1px 2px rgb(46 38 32 / 0.05), 0 6px 18px rgb(46 38 32 / 0.04);
+  --shadow-cartao-hover: 0 2px 4px rgb(46 38 32 / 0.06), 0 12px 28px rgb(46 38 32 / 0.08);
+  --shadow-elevado: 0 16px 40px rgb(46 38 32 / 0.18);
 }
 
 @layer base {
@@ -59,7 +74,9 @@
 
   body {
     margin: 0;
-    background: var(--color-paper);
+    background:
+      radial-gradient(ellipse 80% 50% at 100% 0%, rgb(184 74 46 / 0.045), transparent 60%),
+      var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 15px;
@@ -78,8 +95,8 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
     margin: 0;
   }
 
@@ -87,7 +104,7 @@
   :focus-visible {
     outline: 2px solid var(--color-voce);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 4px;
   }
 
   /* Prosa longa nao passa de ~70 caracteres. */
@@ -97,24 +114,17 @@
 }
 
 @layer components {
-  /* Regua vertical entre os numeros do painel de indicadores. A faixa e uma
-     superficie unica dividida por fios — cabecalho de relatorio estatistico —
-     e nao tres cartoes identicos com a mesma sombra. */
-  .indicadores > * + * {
-    border-inline-start: 1px solid var(--color-line);
-  }
-
-  @media (max-width: 767px) {
-    .indicadores > * + * {
-      border-inline-start: 0;
-      border-block-start: 1px solid var(--color-line);
-    }
+  /* Rolagem da barra de navegacao: discreta, so visivel quando necessaria. */
+  .rolagem-discreta {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
   }
 }
 
-/* Unico momento de movimento nao solicitado da interface: as barras do
-   histograma crescem da linha de base quando um resultado chega, porque e o
-   momento que a pessoa esperou. Nada mais anima sozinho. */
+/* ------------------------------------------------------------------------
+   Movimento. Tudo que anima fica dentro de `no-preference`: quem pede menos
+   movimento recebe a interface estatica, sem nenhum resto de animacao.
+   ------------------------------------------------------------------------ */
 @keyframes crescer-barra {
   from {
     transform: scaleY(0);
@@ -124,19 +134,151 @@
   }
 }
 
-.barra-histograma {
-  transform-origin: bottom;
-  animation: crescer-barra 480ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+@keyframes crescer-horizontal {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes entrar-suave {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes subir-modal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes deslizar-mes {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulso-dia {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes halo {
+  0% {
+    box-shadow: 0 0 0 0 rgb(184 74 46 / 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgb(184 74 46 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(184 74 46 / 0);
+  }
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Agenda: troca de mes/semana, selecao de dia, entrada de compromissos. */
+  .transicao-mes {
+    animation: deslizar-mes 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .selecao-pulso {
+    animation: pulso-dia 260ms ease-out;
+  }
+  .entrar-item {
+    animation: entrar-suave 380ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .destaque-proximo {
+    animation: halo 2.4s ease-out infinite;
+  }
+  .destaque-aviso {
+    animation: surgir 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* Histograma: as barras crescem da linha de base quando o resultado chega. */
+  .barra-histograma {
+    transform-origin: bottom;
+    animation: crescer-barra 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* Barras horizontais e faixas de grupo crescem a partir da origem. */
+  .barra-horizontal {
+    transform-origin: left center;
+    animation: crescer-horizontal 640ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* Conteudo de cada secao entra suavemente ao trocar de rota. */
+  .entrar-secao {
+    animation: entrar-suave 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  /* Indicadores aparecem em sequencia. */
+  .indicadores > * {
+    animation: entrar-suave 460ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .indicadores > *:nth-child(2) { animation-delay: 70ms; }
+  .indicadores > *:nth-child(3) { animation-delay: 140ms; }
+  .indicadores > *:nth-child(4) { animation-delay: 210ms; }
+
+  /* Modal: o painel sobe e o fundo escurece suavemente. */
+  .dialogo-modal[open] {
+    animation: subir-modal 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .dialogo-modal[open]::backdrop {
+    animation: aparecer 200ms ease-out both;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .barra-histograma {
-    animation: none;
-  }
-
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }
