@@ -55,7 +55,7 @@ export default function BarrasComparacao({ itens, descricao }: BarrasComparacaoP
                 />
               ))}
               <div
-                className="relative h-6 rounded-r-[4px] bg-coorte"
+                className="barra-horizontal relative h-6 rounded-r-[10px] bg-coorte"
                 style={{ width: `${Math.max(item.percentil, 0.5)}%` }}
               />
             </div>
