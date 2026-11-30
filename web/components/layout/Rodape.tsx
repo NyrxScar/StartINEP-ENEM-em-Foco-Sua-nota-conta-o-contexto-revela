@@ -1,64 +1,39 @@
 /**
- * `Rodape` — procedencia e limites do produto.
- *
- * Nao e uma faixa de links institucionais: em um produto que publica numeros
- * sobre educacao publica, o rodape e onde cabe dizer de onde vem o dado, o que
- * a ferramenta nao faz e sob que licenca ela existe. As duas primeiras colunas
- * sao conteudo; a terceira e navegacao.
+ * `Rodape` — compacto: identidade, procedencia, limites e links, em tres faixas
+ * de altura contida. Fica depois do conteudo, nunca competindo com ele.
  */
 
 import { Link } from 'react-router-dom';
 
 import { NAVEGACAO } from '@/components/layout/navegacao';
 
-const ANO = new Date().getFullYear();
-
 export default function Rodape() {
   return (
-    <footer className="mt-auto border-t border-line bg-surface">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
-        <div>
-          <p className="font-display text-[15px] font-semibold text-ink">Radar ENEM</p>
-          <p className="prosa mt-2 text-sm leading-relaxed text-ink-60">
-            Sua nota conta, o contexto revela. Todos os numeros sao agregados a partir
-            dos microdados publicos do ENEM; nenhuma resposta individual e exibida ou
-            armazenada. A consulta por escola devolve agregados da instituicao, sujeitos
-            ao mesmo limiar de divulgacao.
-          </p>
-        </div>
+    <footer className="mt-auto border-t border-line bg-surface px-4 py-5 sm:px-7">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
+          <span className="font-display font-semibold text-ink">StartINEP</span>
+          <span className="text-ink-60">Sua nota conta, o contexto revela.</span>
+        </p>
 
-        <div>
-          <h2 className="text-[13px] font-semibold text-ink">O que esta ferramenta nao faz</h2>
-          <ul className="prosa mt-2 space-y-1.5 text-sm text-ink-60">
-            <li>Nao identifica participantes.</li>
-            <li>Nao publica ranking de escolas.</li>
-            <li>Nao estima o que uma edicao nao publicou.</li>
-            <li>Nao exibe grupos pequenos demais para serem divulgados com seguranca.</li>
-          </ul>
-        </div>
-
-        <div>
-          <h2 className="text-[13px] font-semibold text-ink">Secoes</h2>
-          <ul className="mt-2 space-y-1.5 text-sm">
+        <nav aria-label="Links do rodapé">
+          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
             {NAVEGACAO.map((item) => (
               <li key={item.para}>
-                <Link
-                  to={item.para}
-                  className="text-ink-60 underline-offset-4 transition-colors hover:text-ink hover:underline"
-                >
+                <Link to={item.para} className="text-ink-60 underline-offset-4 transition-colors hover:text-ink hover:underline">
                   {item.rotulo}
                 </Link>
               </li>
             ))}
           </ul>
-        </div>
+        </nav>
       </div>
 
-      <div className="border-t border-line px-4 py-4 sm:px-6">
-        <p className="mx-auto max-w-6xl text-xs text-ink-40">
-          StartINEP {ANO}. Fonte dos dados: microdados do ENEM, INEP/MEC, sob Licenca
-          Aberta. Projeto academico, sem vinculo institucional com o INEP.
+      <div className="mt-3 flex flex-col gap-1 border-t border-line pt-3 text-xs text-ink-60 lg:flex-row lg:justify-between">
+        <p>
+          Dados agregados dos microdados públicos do ENEM (INEP/MEC, Licença Aberta). Projeto acadêmico, sem vínculo institucional com o INEP.
         </p>
+        <p>Não identificamos participantes, não publicamos ranking de escolas e não divulgamos grupos pequenos.</p>
       </div>
     </footer>
   );
