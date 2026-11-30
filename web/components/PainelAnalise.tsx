@@ -1,6 +1,6 @@
 /**
  * `PainelAnalise` — Client Component que detem o estado compartilhado da
- * analise e conecta o formulario (12.2), a visualizacao (12.3) e os estados de
+ * analise e conecta o formulário (12.2), a visualizacao (12.3) e os estados de
  * UI/linhagem (12.4).
  *
  * Existe para que a pagina permaneca sem estado: o painel e o unico dono de
@@ -85,7 +85,8 @@ export default function PainelAnalise() {
     estado.tipo === 'resultado' || estado.tipo === 'amostra-insuficiente';
 
   return (
-    <div data-estado={estado.tipo} className="space-y-6">
+    <div data-estado={estado.tipo} className="grid items-start gap-6 xl:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+      <div className="xl:sticky xl:top-6">
       <FormularioAnalise
         onResultado={(novo) => {
           setErro(null);
@@ -100,20 +101,23 @@ export default function PainelAnalise() {
           if (emAndamento) setErro(null);
         }}
       />
+      </div>
+
+      <div className="min-w-0 space-y-6">
 
       {/* A regiao vive sempre no DOM para que o leitor de tela anuncie a
           mudanca de texto; um `aria-live` inserido junto com o conteudo
           costuma nao ser anunciado. */}
       {/* `sr-only` quando ocioso, em vez de altura reservada: a regiao continua
           no DOM sem interrupcao (condicao para o anuncio funcionar), porem sai
-          do fluxo e nao deixa um vao entre o formulario e o resultado. */}
+          do fluxo e nao deixa um vao entre o formulário e o resultado. */}
       <p
         role="status"
         aria-live="polite"
         className={estado.tipo === 'carregando' ? '' : 'sr-only'}
       >
         {estado.tipo === 'carregando' ? (
-          <LinhaCarregando>Consultando a distribuicao...</LinhaCarregando>
+          <LinhaCarregando>Consultando a distribuição...</LinhaCarregando>
         ) : (
           ''
         )}
@@ -128,7 +132,7 @@ export default function PainelAnalise() {
       )}
 
       {estado.tipo === 'ocioso' && (
-        <div className="rounded-[4px] border border-dashed border-line-forte bg-surface px-6 py-10 text-center">
+        <div className="rounded-[var(--radius-controle)] border border-dashed border-line-forte bg-surface px-6 py-10 text-center">
           <ChartNoAxesColumn
             size={22}
             aria-hidden="true"
@@ -136,14 +140,14 @@ export default function PainelAnalise() {
             className="mx-auto text-ink-40"
           />
           <p className="prosa mx-auto mt-3 text-sm leading-relaxed text-ink-60">
-            Preencha sua nota acima para ver a distribuicao do grupo escolhido, seu
-            percentil dentro dele e os quantis que sustentam o numero.
+            Preencha sua nota acima para ver a distribuição do grupo escolhido, seu
+            percentil dentro dele e os quantis que sustentam o número.
           </p>
         </div>
       )}
 
       {/* Erro ramificado por `codigo`: recorte indisponivel com as edicoes que o
-          suportam, limitacoes da edicao, API inacessivel (Req 4.3). */}
+          suportam, limitacoes da edição, API inacessivel (Req 4.3). */}
       {estado.tipo === 'erro' && <EstadoErro erro={estado.erro} />}
 
       {exibindoResultado && (
@@ -153,6 +157,7 @@ export default function PainelAnalise() {
           <Linhagem linhagem={estado.resultado.linhagem} />
         </>
       )}
+      </div>
     </div>
   );
 }

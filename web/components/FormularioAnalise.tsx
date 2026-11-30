@@ -1,7 +1,7 @@
 /**
  * `FormularioAnalise` — entrada de Nota, Area, Edicao e Recorte (task 12.2).
  *
- * Responsabilidade unica: **coletar entrada valida, submeter e devolver o
+ * Responsabilidade unica: **coletar entrada válida, submeter e devolver o
  * desfecho ao pai**. A renderizacao do resultado e da task 12.3
  * (`VisualizacaoResultado`) e os estados de UI/linhagem sao da 12.4; por isso
  * este componente nao renderiza distribuicao nem linhagem, apenas notifica via
@@ -9,26 +9,26 @@
  *
  * Decisoes de projeto:
  *
- * 1. **A capacidade da edicao guia a UI** (Req 4.6 / Req 2). O formulario
- *    carrega `GET /v1/edicoes` (que ja traz a capacidade de cada edicao) e
- *    reconfirma a da edicao selecionada em
+ * 1. **A capacidade da edição guia a UI** (Req 4.6 / Req 2). O formulário
+ *    carrega `GET /v1/edicoes` (que ja traz a capacidade de cada edição) e
+ *    reconfirma a da edição selecionada em
  *    `GET /v1/edicoes/{edicao}/capacidade`. Somente as dimensoes de
  *    `dimensoes_suportadas` viram controle; quando
  *    `perfil_combinavel_com_notas` e falso, as dimensoes de perfil saem de cena
  *    (nao ha analise de nota com perfil em 2024); quando `possui_notas` e falso
- *    (2025), a submissao e desabilitada com a razao exibida. A pessoa e
+ *    (2025), a submissão e desabilitada com a razao exibida. A pessoa e
  *    afastada das combinacoes impossiveis em vez de descobri-las por um 409.
  * 2. **Nota validada no cliente** (Req 4.2/1.8): 0–1000 inclusive, antes de
  *    qualquer requisicao, com mensagem inline associada por `aria-describedby` e
  *    `aria-invalid`. A validacao da API continua sendo a autoridade final.
  * 3. **Degradacao sem API** (design, "API inacessivel"): se `/v1/edicoes` falha,
- *    o formulario exibe o erro (`ERRO_REDE`, `TIMEOUT`, ...), oferece "Tentar
- *    novamente" e mantem a submissao desabilitada — nada quebra, nada trava.
+ *    o formulário exibe o erro (`ERRO_REDE`, `TIMEOUT`, ...), oferece "Tentar
+ *    novamente" e mantem a submissão desabilitada — nada quebra, nada trava.
  * 4. **Acessibilidade** (Req 4.4): `<form>` com `<fieldset>`/`<legend>` para o
  *    recorte, todo controle com `<label htmlFor>`, erros anunciados
  *    (`role="alert"`), mudancas de capacidade anunciadas (`aria-live="polite"`),
  *    e botao de envio com nome acessivel.
- * 5. **A barra de filtros e derivada da capacidade, nao fixa.** Cada edicao
+ * 5. **A barra de filtros e derivada da capacidade, nao fixa.** Cada edição
  *    publica um conjunto diferente de dimensoes, entao os controles nascem de
  *    `capacidade.dimensoes_suportadas` — nenhum filtro e escrito a mao aqui. O
  *    resumo acima da barra nomeia o que ficou de fora e por que, para que a
@@ -91,11 +91,11 @@ type ValidacaoNota = { ok: true; nota: number } | { ok: false; mensagem: string 
 export function validarNota(texto: string): ValidacaoNota {
   const limpo = texto.trim().replace(',', '.');
   if (limpo.length === 0) {
-    return { ok: false, mensagem: 'Informe sua nota para calcular a posicao.' };
+    return { ok: false, mensagem: 'Informe sua nota para calcular a posição.' };
   }
   const nota = Number(limpo);
   if (!Number.isFinite(nota)) {
-    return { ok: false, mensagem: 'A nota deve ser um numero, como 623.5.' };
+    return { ok: false, mensagem: 'A nota deve ser um número, como 623.5.' };
   }
   if (nota < NOTA_MINIMA || nota > NOTA_MAXIMA) {
     return {
@@ -132,8 +132,8 @@ export default function FormularioAnalise({
 }: FormularioAnaliseProps) {
   const base = useId();
   const idNota = `${base}-nota`;
-  const idArea = `${base}-area`;
-  const idEdicao = `${base}-edicao`;
+  const idArea = `${base}-área`;
+  const idEdicao = `${base}-edição`;
 
   const [edicoes, setEdicoes] = useState<InfoEdicao[]>([]);
   const [carregandoEdicoes, setCarregandoEdicoes] = useState(true);
@@ -183,7 +183,7 @@ export default function FormularioAnalise({
     };
   }, [tentativaEdicoes]);
 
-  // Reconfirma a capacidade da edicao escolhida (fonte da task 12.2 no plano:
+  // Reconfirma a capacidade da edição escolhida (fonte da task 12.2 no plano:
   // `GET /v1/edicoes/{edicao}/capacidade`). Se falhar, cai para a capacidade que
   // veio na listagem — a UI segue guiada, apenas com um aviso.
   useEffect(() => {
@@ -224,7 +224,7 @@ export default function FormularioAnalise({
       : (infoSelecionada?.capacidade ?? null);
 
   /**
-   * Dimensoes efetivamente oferecidas: suportadas pela edicao **e** combinaveis
+   * Dimensoes efetivamente oferecidas: suportadas pela edição **e** combinaveis
    * com nota. `dimensoes_suportadas` e filtrado pela ordem canonica para manter
    * a UI estavel independentemente da ordem que a API serializar.
    */
@@ -269,48 +269,48 @@ export default function FormularioAnalise({
   const podeSubmeter =
     edicaoSelecionada !== null && capacidade !== null && capacidade.possui_notas && !enviando;
 
-  /** Razao textual quando a submissao esta bloqueada (Req 4.6). */
+  /** Razao textual quando a submissão esta bloqueada (Req 4.6). */
   const razaoBloqueio: string | null = (() => {
     if (enviando) return null;
-    if (carregandoEdicoes) return 'Carregando as edicoes disponiveis...';
+    if (carregandoEdicoes) return 'Carregando as edições disponíveis...';
     if (erroEdicoes !== null) {
-      return `Nao foi possivel carregar as edicoes: ${erroEdicoes.mensagem}`;
+      return `Não foi possível carregar as edições: ${erroEdicoes.mensagem}`;
     }
-    if (edicaoSelecionada === null) return 'Nenhuma edicao esta disponivel na base.';
+    if (edicaoSelecionada === null) return 'Nenhuma edição está disponível na base.';
     if (capacidade === null) {
-      return `Nao foi possivel determinar a capacidade da edicao ${edicaoSelecionada}${
+      return `Nao foi possivel determinar a capacidade da edição ${edicaoSelecionada}${
         avisoCapacidade !== null ? `: ${avisoCapacidade.mensagem}` : '.'
       }`;
     }
     if (semNotas) {
-      return `A edicao ${capacidade.edicao} nao possui notas publicadas, portanto nao e possivel calcular percentil de nota nela. Escolha outra edicao.`;
+      return `A edição ${capacidade.edicao} não possui notas publicadas, portanto não é possível calcular percentil de nota nela. Escolha outra edição.`;
     }
     return null;
   })();
 
-  /** Resumo do que a edicao permite, anunciado quando a selecao muda. */
+  /** Resumo do que a edição permite, anunciado quando a selecao muda. */
   const resumoCapacidade: string = (() => {
     if (capacidade === null) return '';
     const partes: string[] = [];
     if (dimensoesDisponiveis.length > 0) {
       partes.push(
-        `Recortes disponiveis nesta edicao: ${enumerar(
+        `Recortes disponiveis nesta edição: ${enumerar(
           dimensoesDisponiveis.map((dimensao) => ROTULOS_DIMENSAO[dimensao]),
         )}.`,
       );
     } else {
-      partes.push('Esta edicao nao oferece nenhum recorte para analise de nota.');
+      partes.push('Esta edição não oferece nenhum recorte para análise de nota.');
     }
     if (dimensoesBloqueadas.length > 0) {
       partes.push(
-        `Indisponiveis: ${enumerar(
+        `Indisponíveis: ${enumerar(
           dimensoesBloqueadas.map((dimensao) => ROTULOS_DIMENSAO[dimensao]),
         )}.`,
       );
     }
     if (!capacidade.perfil_combinavel_com_notas) {
       partes.push(
-        'Nesta edicao o perfil socioeconomico e as notas estao em arquivos que nao podem ser combinados, por isso recortes de perfil ficam fora da analise de nota.',
+        'Nesta edição o perfil socioeconomico e as notas estão em arquivos que não podem ser combinados, por isso recortes de perfil ficam fora da análise de nota.',
       );
     }
     return partes.join(' ');
@@ -381,7 +381,7 @@ export default function FormularioAnalise({
   return (
     <section
       aria-labelledby={`${base}-titulo`}
-      className="overflow-hidden rounded-[4px] border border-line bg-surface"
+      className="overflow-hidden rounded-[var(--radius-controle)] border border-line bg-surface"
     >
       <form onSubmit={aoSubmeter} noValidate>
         <div className="border-b border-line p-5">
@@ -390,10 +390,10 @@ export default function FormularioAnalise({
           </h2>
           <p className="prosa mt-1 text-sm text-ink-60">
             A nota fica no seu navegador: ela viaja para a API apenas para ser
-            posicionada na distribuicao, e nada e gravado.
+            posicionada na distribuição, e nada e gravado.
           </p>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div className="mt-4 grid gap-4">
             <Campo
               id={idNota}
               rotulo="Sua nota (de 0 a 1000)"
@@ -421,7 +421,7 @@ export default function FormularioAnalise({
               )}
             </Campo>
 
-            <Campo id={idArea} rotulo="Area">
+            <Campo id={idArea} rotulo="Área">
               {(props) => (
                 <Selecao
                   {...props}
@@ -438,7 +438,7 @@ export default function FormularioAnalise({
               )}
             </Campo>
 
-            <Campo id={idEdicao} rotulo="Edicao">
+            <Campo id={idEdicao} rotulo="Edição">
               {(props) => (
                 <Selecao
                   {...props}
@@ -452,7 +452,7 @@ export default function FormularioAnalise({
                 >
                   {edicoes.length === 0 && (
                     <option value="">
-                      {carregandoEdicoes ? 'Carregando...' : 'Nenhuma edicao disponivel'}
+                      {carregandoEdicoes ? 'Carregando...' : 'Nenhuma edição disponível'}
                     </option>
                   )}
                   {edicoes
@@ -488,11 +488,11 @@ export default function FormularioAnalise({
             Recorte (opcional)
           </legend>
           <p className="prosa text-xs text-ink-60">
-            Deixe em branco para comparar com toda a edicao. Cada filtro aplicado
+            Deixe em branco para comparar com toda a edição. Cada filtro aplicado
             estreita o grupo de comparacao.
           </p>
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid gap-4">
             {dimensoesDisponiveis.map((dimensao) => {
               const idFiltro = `${base}-filtro-${dimensao}`;
               const opcoes = OPCOES_DIMENSAO[dimensao];
@@ -504,7 +504,7 @@ export default function FormularioAnalise({
                   rotulo={ROTULOS_DIMENSAO[dimensao]}
                   ajuda={
                     opcoes === undefined
-                      ? 'Informe o valor exatamente como aparece na base; deixe vazio para nao filtrar.'
+                      ? 'Informe o valor exatamente como aparece na base; deixe vazio para não filtrar.'
                       : undefined
                   }
                 >
@@ -542,8 +542,8 @@ export default function FormularioAnalise({
           {dimensoesDisponiveis.length === 0 && (
             <p className="prosa mt-3 text-xs text-ink-60">
               {capacidade === null
-                ? 'Escolha uma edicao para ver os recortes disponiveis.'
-                : 'Nenhum recorte esta disponivel para analise de nota nesta edicao.'}
+                ? 'Escolha uma edição para ver os recortes disponíveis.'
+                : 'Nenhum recorte está disponível para análise de nota nesta edição.'}
             </p>
           )}
         </fieldset>
@@ -555,7 +555,7 @@ export default function FormularioAnalise({
             icone={<Search size={15} strokeWidth={2} />}
             aria-describedby={razaoBloqueio !== null ? `${base}-bloqueio` : undefined}
           >
-            {enviando ? 'Consultando...' : 'Ver minha posicao'}
+            {enviando ? 'Consultando...' : 'Ver minha posição'}
           </Botao>
 
           {erroEdicoes !== null && (
