@@ -11,7 +11,7 @@
  * teclado nao precise aprender nada novo aqui.
  */
 
-import { Menu, Search, UserRound } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -87,14 +87,14 @@ export default function Cabecalho({ aoAbrirMenu }: CabecalhoProps) {
       <button
         type="button"
         onClick={aoAbrirMenu}
-        aria-label="Abrir navegacao"
-        className="rounded-[4px] p-2 text-ink-80 transition-colors hover:bg-paper lg:hidden"
+        aria-label="Abrir navegação"
+        className="rounded-[var(--radius-controle)] p-2 text-ink-80 transition-colors hover:bg-paper lg:hidden"
       >
         <Menu size={19} aria-hidden="true" />
       </button>
 
-      <p className="whitespace-nowrap font-display text-[15px] font-semibold text-ink lg:hidden">
-        Radar ENEM
+      <p className="whitespace-nowrap font-display text-[16px] font-semibold text-ink lg:hidden">
+        StartINEP
       </p>
 
       <div ref={containerRef} className="relative ml-auto w-full max-w-sm lg:ml-0">
@@ -110,8 +110,8 @@ export default function Cabecalho({ aoAbrirMenu }: CabecalhoProps) {
           aria-expanded={aberta && resultados.length > 0}
           aria-controls="busca-secoes"
           aria-autocomplete="list"
-          aria-label="Buscar secao do painel"
-          placeholder="Buscar secao do painel"
+          aria-label="Buscar seção do painel"
+          placeholder="Buscar seção do painel"
           onChange={(evento) => {
             setTermo(evento.target.value);
             setAberta(true);
@@ -119,7 +119,7 @@ export default function Cabecalho({ aoAbrirMenu }: CabecalhoProps) {
           }}
           onFocus={() => setAberta(true)}
           onKeyDown={aoTeclar}
-          className="w-full rounded-[4px] border border-line bg-paper py-2 pl-9 pr-3 text-sm
+          className="w-full rounded-full border border-line bg-paper py-2.5 pl-10 pr-4 text-sm
                      text-ink transition-colors placeholder:text-ink-40 hover:border-line-forte
                      focus:border-coorte focus:bg-surface"
         />
@@ -128,8 +128,8 @@ export default function Cabecalho({ aoAbrirMenu }: CabecalhoProps) {
           <ul
             id="busca-secoes"
             role="listbox"
-            aria-label="Secoes encontradas"
-            className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-[4px] border border-line bg-surface shadow-[0_8px_24px_rgb(12_43_51/0.12)]"
+            aria-label="Seções encontradas"
+            className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-[var(--radius-controle)] border border-line bg-surface shadow-[0_8px_24px_rgb(12_43_51/0.12)]"
           >
             {resultados.length === 0 ? (
               <li className="px-3 py-2.5 text-sm text-ink-60">
@@ -158,16 +158,10 @@ export default function Cabecalho({ aoAbrirMenu }: CabecalhoProps) {
         )}
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
-        <span className="hidden text-right text-xs leading-tight text-ink-60 sm:block">
-          Acesso publico
-          <span className="block text-ink-40">Dados abertos do INEP</span>
-        </span>
-        <span
-          aria-hidden="true"
-          className="grid size-9 place-items-center rounded-full border border-line bg-paper text-ink-60"
-        >
-          <UserRound size={17} strokeWidth={1.75} />
+      <div className="ml-auto hidden items-center gap-2 md:flex">
+        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-xs text-ink-60">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-coorte" />
+          Dados públicos do INEP · acesso livre
         </span>
       </div>
     </header>
