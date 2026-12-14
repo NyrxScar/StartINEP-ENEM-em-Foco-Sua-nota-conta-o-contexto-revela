@@ -1,0 +1,46 @@
+# 17 — Limpeza de recursos ociosos — ambiente local/Docker (2026-12-14T17:07:40-03:00)
+
+## ANTES
+-- contêineres (todos)
+NAMES     IMAGE     STATUS
+-- imagens
+REPOSITORY:TAG                                 SIZE
+radar-api:inc6                                 346MB
+radar-enem-api:latest                          346MB
+radar-enem-web:latest                          76.2MB
+jeroenwillemsen/wrongsecrets:latest-no-vault   1.55GB
+-- volumes
+DRIVER    VOLUME NAME
+-- uso de disco
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          4         0         2.132GB   1.946GB (91%)
+Containers      0         0         0B        0B
+Local Volumes   0         0         0B        0B
+Build Cache     53        0         1.851GB   1.267GB
+
+## AÇÕES
++ docker rmi radar-api:inc6   (imagem do experimento do Incremento 6)
+Untagged: radar-api:inc6
+Deleted: sha256:f9d98c1834530dcc7018fb6830805cbd8bc413198253998ea05b53c1b7f35b53
++ docker rmi jeroenwillemsen/wrongsecrets:latest-no-vault   (laboratório do bônus A da War Room)
+Deleted: sha256:5ab30e8d472d7d12ba06bee7a94ea641248b9070373abca2c552391d8e1aaa94
++ docker image prune -f   (camadas órfãs)
+Total reclaimed space: 0B
++ docker volume prune -f
+Total reclaimed space: 0B
++ docker builder prune -f
+Total:	1.383GB
++ rm -rf data/silver_escala   (silver sintética de 267 MB usada só no benchmark)
+removido
+
+## DEPOIS
+NAMES     IMAGE     STATUS
+REPOSITORY:TAG          SIZE
+radar-enem-api:latest   346MB
+radar-enem-web:latest   76.2MB
+DRIVER    VOLUME NAME
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          2         0         422.5MB   422.5MB (99%)
+Containers      0         0         0B        0B
+Local Volumes   0         0         0B        0B
+Build Cache     19        0         467.5MB   44.99MB
