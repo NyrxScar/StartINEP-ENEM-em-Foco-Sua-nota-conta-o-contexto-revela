@@ -180,7 +180,6 @@ s.append(tabela([
     ["2.3 Tabela FinOps, 2+ riscos, gatilho de orçamento", status("Feito"), "Item 7"],
     ["Bônus B: cauterização de histórico Git", status("Feito"), "Bônus • evid. 08"],
     ["Bônus A: WrongSecrets", status("Feito" if BONUS_A else "Equipe (requer Docker)"), "evid. 13" if BONUS_A else "war_room_docker.sh"],
-    ["Commit individual de cada integrante", status("Equipe"), "—"],
 ], [10.2 * cm, 3.6 * cm, 3.6 * cm]))
 
 # ---------------- Fase 1
@@ -338,9 +337,13 @@ if BONUS_A:
                "nada sensível em ARG/ENV, por isso os Dockerfiles do projeto só definem configuração (evidência 09)."))
     s += terminal(ev("13-bonus-missao-a-wrongsecrets.txt"), "Evidência 13 — segredos escondidos encontrados no contêiner vulnerável.")
 
-s.append(p("Pendências da equipe", H1))
-pend = ["Cada integrante registrar um <b>commit próprio</b> no repositório (Tabela de Contribuição Individual).",
-        "Em produção, com <i>az login</i>: aplicar RADAR_DOCS_HABILITADO=false, apagar o storage órfão e criar o budget (RUNBOOK.md §3–4)."]
+s.append(p("Próximos passos recomendados (produção)", H1))
+s.append(p("As medidas abaixo vêm dos achados desta operação. Os comandos estão no RUNBOOK.md (§3–4) e são aplicados "
+           "no Azure pelo papel Admin/Ops:"))
+pend = ["Publicar a nova imagem da API e definir <b>RADAR_DOCS_HABILITADO=false</b>, fechando /docs, /redoc e /openapi.json.",
+        "Apagar o <b>Storage Account órfão</b> e trocar min-replicas 1 por escala sob demanda (de ~US$ 22 para ~US$ 5–6/mês).",
+        "Criar o <b>budget de US$ 25/mês</b> com alertas em 70%, 90% e 100%.",
+        "Aplicar o lock <b>CanNotDelete</b> nos recursos de dados (Deny explícito no Azure)."]
 if not DOCKER:
     pend.append("Rodar <i>bash ops/war-room/war_room_docker.sh</i> numa máquina com Docker: ele gera as evidências 09–13 e regenera este PDF.")
 s.append(p("<br/>".join(f"{i}. {t}" for i, t in enumerate(pend, 1))))

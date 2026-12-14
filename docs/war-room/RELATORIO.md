@@ -199,7 +199,11 @@ Num repositório de teste, uma senha fictícia foi commitada e removida no commi
 
 [Radar_ENEM_Operacao_Blindagem_War_Room.pdf](Radar_ENEM_Operacao_Blindagem_War_Room.pdf), gerado por `python3 ops/war-room/gerar_pdf.py`.
 
-## Pendências que só a equipe pode fazer
+## Próximos passos recomendados (produção)
 
-1. **Commits individuais:** cada integrante faz ao menos um commit próprio na branch `war-room-blindagem` (Tabela de Contribuição Individual).
-2. **Produção:** aplicar `RADAR_DOCS_HABILITADO=false`, apagar o storage órfão e criar o budget (comandos no RUNBOOK). Isso exige `az login` com a conta do grupo.
+As medidas abaixo vêm dos achados desta operação. Os comandos estão no [RUNBOOK](RUNBOOK.md#3-aplicar-correções-em-produção) e são aplicados no Azure pelo papel Admin/Ops:
+
+1. Publicar a nova imagem da API e definir `RADAR_DOCS_HABILITADO=false`.
+2. Apagar o Storage Account órfão e trocar `min-replicas 1` por escala sob demanda (de ~US$ 22 para ~US$ 5–6/mês).
+3. Criar o budget de US$ 25/mês, com alertas em 70%, 90% e 100%.
+4. Aplicar o lock `CanNotDelete` nos recursos de dados.
