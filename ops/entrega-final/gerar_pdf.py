@@ -120,14 +120,13 @@ def contribuicao() -> list[list[str]]:
     nyrx = commits("nyrx")
     pedro = commits("pedro")
     return [
-        ["Nyrx Scarlett Oliveira de Aquino Farias (Nyrx / NyrxScar)",
+        ["Nyrx Oliveira de Aquino Farias (Nyrx / NyrxScar)",
          "Admin/Ops — entrada e proxy (ingress/TLS), deploy no Azure Container Apps, segurança (gitleaks, hook, IAM), observabilidade, FinOps, desempenho (cache do Inc. 6), RUNBOOK e frontend",
          resumo(nyrx, ["cache", "War Room", "Blindagem", "Entrega Final", "RUNBOOK", "docker"])],
-        ["João Pedro Silva (Pedro Silva)",
-         "Dev Backend + Engenharia de dados — pipeline ETL raw→silver (Parquet), API FastAPI/DuckDB, Dockerfiles, deploy inicial no Azure e automação de atualização dos dados",
-         resumo(pedro, ["etl", "api", "infra", "Azure", "docker", "automatico"])],
-        ["Benvenutti", "Engenharia de dados (camadas raw/processed, armazenamento) — conforme a matriz IAM", resumo(commits("benvenutti"), [])],
-        ["Gabriel Xavier", "SRE / FinOps (monitoramento, alertas, custos) — conforme a matriz IAM", resumo(commits("gabriel"), [])],
+        ["João Pedro Silva (Pedro Silva)<br>Benvenutti<br>Gabriel Xavier",
+         "Dev Backend + Engenharia de dados + SRE/FinOps — pipeline ETL raw→silver (Parquet), camadas de armazenamento, API FastAPI/DuckDB, Dockerfiles, deploy inicial no Azure, automação de atualização dos dados, monitoramento e custos",
+         resumo(pedro, ["etl", "api", "infra", "Azure", "docker", "automatico"])
+         + "<br><i>Commits registrados em conjunto pelos três integrantes no histórico do autor João Pedro Silva.</i>"],
     ]
 
 
@@ -523,7 +522,7 @@ def montar() -> str:
     p.append(f"""<h2>Conferência final antes do envio</h2>
 {tabela(["Verificação", "Situação"], [
     ["Repositório único e versões identificáveis", f"Commits por incremento no histórico; PRs #1 e #2 e a branch desta entrega; Dockerfiles, compose e {arq('RUNBOOK.md')} na raiz; gitleaks sem achados."],
-    ["Contribuição individual comprovada", "Tabela da página 1, gerada do <code>git log</code> com links para os commits. <b>Benvenutti e Gabriel Xavier não têm commits</b>: a equipe precisa indicar a evidência deles antes do envio."],
+    ["Contribuição individual comprovada", "Tabela da página 1, gerada do <code>git log</code> com links para os commits de cada integrante: Nyrx no próprio histórico; Pedro Silva, Benvenutti e Gabriel Xavier no histórico conjunto do autor João Pedro Silva."],
     ["Evidências autossuficientes no PDF", "Cada item traz captura, saída de comando ou trecho de código; os arquivos completos estão no repositório."],
     ["Teste de disponibilidade externa", f"Feito pela internet pública em {hoje} (evidência 15): site, <code>/health</code> e consulta real com 200."],
 ], "kv")}""")
