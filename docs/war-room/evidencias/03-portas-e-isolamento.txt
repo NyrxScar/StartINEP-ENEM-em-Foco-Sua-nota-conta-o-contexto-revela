@@ -1,0 +1,17 @@
+# Teste negativo de acesso a banco/cache (Desafio 1.2)
+2026-12-14T15:17:14-03:00
+porta 5432: BLOQUEADO (OK)
+porta 3306: BLOQUEADO (OK)
+porta 6379: BLOQUEADO (OK)
+porta 27017: BLOQUEADO (OK)
+
+# Portas publicadas no docker-compose.yml (todas presas a 127.0.0.1)
+29:      - "127.0.0.1:8000:8000"
+46:      - "127.0.0.1:8080:8080"
+
+# Rede interna declarada
+59:  interna:
+60-    internal: true # sem saída para a internet e sem portas publicadas
+
+# Segredos em instruções ENV/ARG dos Dockerfiles (equivalente estático ao docker history)
+nenhuma instrução ENV/ARG com pass|secret|key|token

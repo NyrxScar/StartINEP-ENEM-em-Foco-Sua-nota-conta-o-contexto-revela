@@ -1,0 +1,60 @@
+# Radar ENEM — execução local com segregação de rede (Operação Blindagem, Itens 1 e 2).
+#
+#   docker compose up -d --build
+#   Site: http://127.0.0.1:8080   API: http://127.0.0.1:8000/health
+#
+# Decisões de segurança:
+# - Portas publicadas só em 127.0.0.1: nada fica acessível a partir da rede local.
+# - A API é pública por design (o navegador chama VITE_API_URL direto), mas os
+#   dados (silver) ficam montados somente leitura e nunca são expostos como serviço.
+# - Não há banco de dados: a camada silver é Parquet lido pelo DuckDB embutido.
+#   Se um banco/cache for adicionado, ele entra SÓ na rede `interna`
+#   (internal: true) e SEM bloco `ports:`.
+# - Contêineres com sistema de arquivos read-only, sem capabilities e sem
+#   escalada de privilégio; limites de memória/CPU evitam que um pico derrube o host.
+
+services:
+  api:
+    build: ./api
+    container_name: radar-api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RADAR_SILVER_ROOT: /data/silver
+      RADAR_CORS_ORIGENS: http://127.0.0.1:8080,http://localhost:8080
+    volumes:
+      - ./data/silver:/data/silver:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks: [front, interna]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 0.5
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://127.0.0.1:8000
+    container_name: radar-web
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [front]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.25
+    depends_on: [api]
+    restart: unless-stopped
+
+networks:
+  front: {}
+  interna:
+    internal: true # sem saída para a internet e sem portas publicadas

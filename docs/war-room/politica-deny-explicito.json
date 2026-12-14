@@ -1,0 +1,10 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "NegarExclusaoDadosRadarENEM",
+    "Effect": "Deny",
+    "Principal": { "AWS": "arn:aws:iam::*:role/dev-*" },
+    "Action": ["rds:DeleteDBInstance", "s3:DeleteObject", "s3:DeleteBucket", "s3:PutLifecycleConfiguration"],
+    "Resource": ["arn:aws:rds:*:*:db:radar-enem-*", "arn:aws:s3:::radar-enem-processed", "arn:aws:s3:::radar-enem-processed/*"]
+  }]
+}

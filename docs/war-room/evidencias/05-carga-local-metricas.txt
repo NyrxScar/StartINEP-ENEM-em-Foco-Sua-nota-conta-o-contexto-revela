@@ -1,0 +1,30 @@
+# Desafio 2.1 — API local (uvicorn, 1 processo) sobre silver sintética: 3 edições × 27 UFs × 1.500 linhas = 121.500 registros
+# Equivalente a 'docker stats --no-stream' (sem Docker na máquina): CPU% (janela 1s), RSS, NET I/O em lo
+
+## Repouso (3 amostras)
+15:21:31 [repouso] PID=150784 CPU=0.0% MEM=86.1MiB / 15.3GiB  NET(lo, 1s) rx=0.3kB tx=0.3kB  status=sleeping
+15:21:32 [repouso] PID=150784 CPU=0.0% MEM=86.1MiB / 15.3GiB  NET(lo, 1s) rx=0.3kB tx=0.3kB  status=sleeping
+15:21:33 [repouso] PID=150784 CPU=0.0% MEM=86.1MiB / 15.3GiB  NET(lo, 1s) rx=0.3kB tx=0.3kB  status=sleeping
+
+## Durante a rajada (amostras a cada ~1s)
+15:21:34 [rajada] PID=150784 CPU=168.0% MEM=136.5MiB / 15.3GiB  NET(lo, 1s) rx=21.9kB tx=21.9kB  status=sleeping
+
+## Saída do teste_carga_obs.py
+Alvo: http://127.0.0.1:8000 | 200 reqs / 10 threads em 1.25s (160.4 req/s)
+Status HTTP: {200: 120, 404: 40, 422: 40}
+Faixas: {'2xx': 120, '4xx': 80, '5xx': 0, 'falha': 0}
+Media: 61.7 ms | p95: 458.2 ms | Max: 977.8 ms
+
+## Pós-rajada
+15:21:36 [pos-rajada] PID=150784 CPU=0.0% MEM=117.6MiB / 15.3GiB  NET(lo, 1s) rx=0.0kB tx=0.0kB  status=sleeping
+
+## Rajada sustentada (TOTAL=2000, 10 threads) — amostras de métricas a cada ~1s
+15:21:43 [rajada-2000] PID=150784 CPU=35.0% MEM=117.6MiB / 15.3GiB  NET(lo, 1s) rx=139.1kB tx=139.1kB  status=running
+15:21:44 [rajada-2000] PID=150784 CPU=110.0% MEM=117.6MiB / 15.3GiB  NET(lo, 1s) rx=584.1kB tx=584.1kB  status=running
+15:21:45 [rajada-2000] PID=150784 CPU=114.0% MEM=117.6MiB / 15.3GiB  NET(lo, 1s) rx=671.9kB tx=671.9kB  status=sleeping
+15:21:46 [rajada-2000] PID=150784 CPU=112.0% MEM=117.6MiB / 15.3GiB  NET(lo, 1s) rx=530.6kB tx=530.6kB  status=running
+
+Alvo: http://127.0.0.1:8000 | 2000 reqs / 10 threads em 4.73s (422.9 req/s)
+Status HTTP: {200: 1200, 404: 400, 422: 400}
+Faixas: {'2xx': 1200, '4xx': 800, '5xx': 0, 'falha': 0}
+Media: 23.5 ms | p95: 60.5 ms | Max: 627.8 ms

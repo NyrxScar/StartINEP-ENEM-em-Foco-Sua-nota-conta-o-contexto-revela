@@ -1,0 +1,7 @@
+$ date
+2026-12-14T15:15:33-03:00
+$ python3 ops/war-room/teste_carga_obs.py https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io
+Alvo: https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io | 200 reqs / 10 threads em 45.06s (4.4 req/s)
+Status HTTP: {0: 13, 200: 107, 404: 40, 422: 40}
+Faixas: {'2xx': 107, '4xx': 80, '5xx': 0, 'falha': 13}
+Media: 2223.1 ms | p95: 10718.5 ms | Max: 11439.2 ms

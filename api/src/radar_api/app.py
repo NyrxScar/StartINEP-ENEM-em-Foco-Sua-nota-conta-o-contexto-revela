@@ -330,6 +330,10 @@ def criar_app(config: Config | None = None) -> FastAPI:
     """
     config_efetiva = config if config is not None else carregar_config()
 
+    # Documentacao interativa (/docs, /redoc, /openapi.json) expoe o esquema
+    # inteiro da API. Em producao, RADAR_DOCS_HABILITADO=false desliga as tres
+    # rotas (auditoria anti-BOLA da Operacao Blindagem).
+    docs = config_efetiva.docs_habilitado
     app = FastAPI(
         title="Radar ENEM — API de analise",
         version="0.1.0",
@@ -337,6 +341,9 @@ def criar_app(config: Config | None = None) -> FastAPI:
             "Estatisticas agregadas do ENEM por recorte comparavel. Serve apenas "
             "agregados k-anonimizados; nenhuma linha individual e exposta."
         ),
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
     )
     app.state.config = config_efetiva
     app.state.catalogo = Catalogo(config_efetiva)

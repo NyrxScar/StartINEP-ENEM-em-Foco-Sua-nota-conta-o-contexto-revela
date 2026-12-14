@@ -1,0 +1,16 @@
+# Latência sequencial por rota (API pública, sem carga)
+200  total=1.152529s  conexão=0.379487s  primeiro_byte=1.152403s  /health
+200  total=1.078225s  conexão=0.360760s  primeiro_byte=1.078146s  /health
+200  total=1.150632s  conexão=0.380074s  primeiro_byte=1.150556s  /health
+200  total=1.099865s  conexão=0.353787s  primeiro_byte=1.099803s  /v1/edicoes
+200  total=1.076126s  conexão=0.359715s  primeiro_byte=1.076057s  /v1/edicoes
+200  total=1.113885s  conexão=0.397465s  primeiro_byte=1.113819s  /v1/edicoes
+200  total=1.217898s  conexão=0.398798s  primeiro_byte=1.217837s  /v1/edicoes/2023/capacidade
+200  total=1.056263s  conexão=0.353399s  primeiro_byte=1.056187s  /v1/edicoes/2023/capacidade
+200  total=1.101223s  conexão=0.355687s  primeiro_byte=1.101139s  /v1/edicoes/2023/capacidade
+404  total=1.125474s  conexão=0.356488s  primeiro_byte=1.125381s  /rota-inexistente-404
+404  total=1.171063s  conexão=0.367091s  primeiro_byte=1.170996s  /rota-inexistente-404
+404  total=1.115217s  conexão=0.353112s  primeiro_byte=1.115148s  /rota-inexistente-404
+422  total=1.075673s  conexão=0.359695s  primeiro_byte=1.075595s  /v1/edicoes/abc/capacidade
+422  total=1.070308s  conexão=0.357340s  primeiro_byte=1.070236s  /v1/edicoes/abc/capacidade
+422  total=1.135369s  conexão=0.375110s  primeiro_byte=1.135258s  /v1/edicoes/abc/capacidade

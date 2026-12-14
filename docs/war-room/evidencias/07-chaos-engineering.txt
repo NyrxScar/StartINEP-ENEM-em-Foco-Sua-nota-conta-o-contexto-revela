@@ -1,0 +1,40 @@
+================ FALHA B — Congelamento / Timeout (SIGSTOP ~ docker pause) ================
+[injeção, feita pelo 'sabotador'] kill -STOP <pid>
+[1. Detectar] 15:22:17 curl -i /health -> HTTP 000 (000 = timeout 3s)
+[2. Investigar] ps -o pid,stat,etime,rss,cmd -p 150784
+    PID STAT     ELAPSED   RSS CMD
+ 150784 Tsl        01:02 120456 /tmp/claude-1000/s/783155164958/scratchpad/venv/bin/python3 /tmp/claude-1000/s
+  -> STAT 'T' = processo parado por sinal (equivale a docker inspect State.Status=paused).
+  -> últimas linhas do log (nenhuma linha nova desde o congelamento):
+     INFO:     127.0.0.1:45312 - "GET /v1/edicoes HTTP/1.1" 200 OK
+     INFO:     127.0.0.1:45356 - "GET /v1/edicoes HTTP/1.1" 200 OK
+[3. Causa raiz] processo existe, não consumiu CPU e está em estado T: congelado, não caído.
+[4. Recuperar] kill -CONT 150784   (docker unpause)
+[5. Validar] 15:22:20 /health -> HTTP 200 | MTTR (detecção->recuperação): 3.1s
+
+================ FALHA C — Crash (SIGKILL ~ docker stop / OOMKilled) ================
+[injeção] kill -9 <pid>
+[1. Detectar] 15:22:21 curl -i /health -> HTTP 000 (000 = conexão recusada)
+[2. Investigar] ps -p 150784:
+  processo inexistente (equivale a docker ps -a: Exited)
+  porta 8000: FECHADA
+  log termina sem 'Shutting down' (morte abrupta, não desligamento limpo):
+     INFO:     127.0.0.1:45356 - "GET /v1/edicoes HTTP/1.1" 200 OK
+     INFO:     127.0.0.1:33884 - "GET /health HTTP/1.1" 200 OK
+  ocorrências de "Shutting down" no log: 0
+[3. Causa raiz] processo morto por SIGKILL: sem "Shutting down" no log e porta fechada. Num contêiner, docker inspect mostraria Exit=137 (128+9), o mesmo código de um OOMKilled; OOMKilled=true diferencia os dois.
+[4. Recuperar] subir o serviço de novo (docker start)
+[5. Validar] 15:22:22 /health -> HTTP 200 | novo PID 151192 | MTTR: 1.0s
+
+================ FALHA D — Volume de dados perdido (silver inacessível -> HTTP 503) ================
+[injeção] mv silver silver.off   (equivale a perder a montagem do volume/File Share)
+[1. Detectar] 15:22:22 curl -i /health:
+     HTTP/1.1 503 Service Unavailable
+     {"status":"degradado","silver_acessivel":false,"edicoes":[],"ambiente_referencia":"local-war-room"}
+[2. Investigar] processo vivo? sim | log:
+     INFO:     127.0.0.1:33976 - "GET /health HTTP/1.1" 503 Service Unavailable
+  -> /health responde 503 com silver_acessivel=false: o processo está bem, o DADO sumiu.
+  -> reiniciar o contêiner NÃO resolveria (lição da Regra de Ouro).
+[3. Causa raiz] RADAR_SILVER_ROOT aponta para diretório inexistente.
+[4. Recuperar] restaurar o volume
+[5. Validar] 15:22:22 /health -> HTTP 200 | MTTR: 0.1s

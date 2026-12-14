@@ -64,6 +64,9 @@ class Config(BaseSettings):
     timeout_consulta_s: int = 30
     # RADAR_AMBIENTE_REFERENCIA — rotulo do ambiente de referencia (Req 6.3).
     ambiente_referencia: str = "local"
+    # RADAR_DOCS_HABILITADO — expoe /docs, /redoc e /openapi.json. Ligado por
+    # padrao (desenvolvimento); em producao use false para nao publicar o esquema.
+    docs_habilitado: bool = True
     # RADAR_CORS_ORIGENS — origens permitidas para requisicoes cross-origin
     # do navegador (lista separada por virgula). O padrao cobre o frontend
     # Vite em desenvolvimento: 5173 (`npm run dev`) e 4173 (`npm run preview`),
