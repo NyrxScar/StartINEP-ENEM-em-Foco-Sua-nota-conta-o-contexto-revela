@@ -1,0 +1,19 @@
+# 14b — Linha de base em PRODUÇÃO (Azure, silver real de 167 MB), antes da otimização — 14/12/2026 16:3x
+# Consulta: POST /v1/analise edição 2023, Matemática, nota 650
+#   leve   = recorte renda_familiar=B + uf_prova=SC (partition pruning por UF)
+#   pesada = recorte renda_familiar=B + tipo_escola=2 (sem UF: varre a edição inteira)
+# Medido com curl a partir do Brasil. pós-TLS = ttfb - time_appconnect (inclui 1 RTT ≈ 350 ms até southafricanorth)
+
+leve exec 1: HTTP 200 total=1.153477 tls_ok=0.711549 ttfb=1.153389
+leve exec 2: HTTP 200 total=1.073022 tls_ok=0.700504 ttfb=1.072953
+leve exec 3: HTTP 200 total=1.129024 tls_ok=0.752961 ttfb=1.128929
+leve exec 4: HTTP 200 total=1.117980 tls_ok=0.737896 ttfb=1.117878
+leve exec 5: HTTP 200 total=1.120712 tls_ok=0.732972 ttfb=1.120649
+pesada exec 1: HTTP 200 total=1.268008 tls_ok=0.700483 ttfb=1.267944
+pesada exec 2: HTTP 200 total=1.360637 tls_ok=0.736553 ttfb=1.360556
+pesada exec 3: HTTP 200 total=1.341473 tls_ok=0.744795 ttfb=1.341387
+pesada exec 4: HTTP 200 total=1.436419 tls_ok=0.767275 ttfb=1.436350
+pesada exec 5: HTTP 200 total=1.381189 tls_ok=0.756436 ttfb=1.381138
+
+Resumo: leve  média total 1.119 ms | pós-TLS 392 ms  -> servidor ≈ 40 ms
+        pesada média total 1.358 ms | pós-TLS 616 ms  -> servidor ≈ 265 ms

@@ -1,0 +1,40 @@
+# 15 — Teste de disponibilidade externa (2026-12-14T16:50:33-03:00)
+# Origem: internet pública (rede residencial, fora da rede do Azure). IP público de saída: 191.x.x.x (mascarado)
+# DNS:
+20.164.208.187  management.southafricanorth.adcproxy.io radar-web.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io
+20.164.208.187  management.southafricanorth.adcproxy.io radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io
+
+## Rotas públicas (esperado 200)
+200  1.141261s  https://radar-web.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/
+200  1.113182s  https://radar-web.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/panorama
+200  1.142875s  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/health
+200  1.054371s  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/v1/edicoes
+200  1.099471s  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/v1/edicoes/2023/capacidade
+
+## Consulta representativa ponta a ponta (POST /v1/analise)
+percentil= 79.17098588002571 | tamanho_amostral= 2692427 | mediana= 523.5999755859375
+
+## Rotas que NÃO devem existir (esperado 404)
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/admin
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/debug
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/export
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/.env
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/.git/config
+
+## Documentação interativa (pendência: deve virar 404 após RADAR_DOCS_HABILITADO=false)
+200  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/docs
+200  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/redoc
+200  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/openapi.json
+
+## TLS e HTTP->HTTPS
+http://  -> 301 redirect=https://radar-web.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/
+subject=C = US, ST = WA, L = Redmond, O = Microsoft Corporation, CN = kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io
+issuer=C = US, O = Microsoft Corporation, CN = Microsoft TLS G2 RSA CA OCSP 10
+notAfter=Feb 22 04:48:34 2027 GMT
+
+## Portas não expostas no ingress (esperado: falha de conexão / timeout)
+porta 22: fechada/filtrada (OK)
+porta 5432: fechada/filtrada (OK)
+porta 6379: fechada/filtrada (OK)
+porta 8000: fechada/filtrada (OK)
+porta 8080: fechada/filtrada (OK)

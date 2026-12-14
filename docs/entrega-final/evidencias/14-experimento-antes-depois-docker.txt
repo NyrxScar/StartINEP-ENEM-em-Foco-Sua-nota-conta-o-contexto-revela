@@ -1,0 +1,53 @@
+# Experimento Incremento 6 — 2026-12-14T16:46:55-03:00
+# Host: 12 CPUs, 15Gi RAM | silver: /home/nyrx/dev/Nyrx/StartINEP-ENEM-em-Foco-Sua-nota-conta-o-contexto-revela/data/silver_escala (267M, 81 arquivos Parquet)
+# Imagem: radar-api:inc6 (f9d98c183453)
+
+################ ANTES — sem cache (RADAR_CACHE_TAMANHO=0) ################
+-- docker stats em repouso
+NAME          CPU %     MEM USAGE / LIMIT   NET I/O
+radar-bench   0.18%     44.46MiB / 1GiB     3.84kB / 1.03kB
+== ANTES — sem cache | alvo http://127.0.0.1:18000 | POST /v1/analise
+   consulta: {"edicao": 2023, "area": "mt", "nota": 650, "recorte": {"filtros": {"renda_familiar": "B", "tipo_escola": "2"}}}
+   exec 1: HTTP 200 |    590.2 ms | X-Cache: -
+   exec 2: HTTP 200 |    241.0 ms | X-Cache: -
+   exec 3: HTTP 200 |    291.0 ms | X-Cache: -
+   exec 4: HTTP 200 |    297.1 ms | X-Cache: -
+   exec 5: HTTP 200 |    290.3 ms | X-Cache: -
+   sequencial: média 341.9 ms | mediana 291.0 ms | 1ª 590.2 ms | demais (média) 279.9 ms
+   rajada 50 reqs / 10 threads: 46.01 s (1.1 req/s) | média 8943.1 ms | p95 12199.2 ms | máx 14479.1 ms | HTTP {200: 50} | HITs 0
+-- docker stats durante o benchmark (pico de CPU e de memória)
+   amostras: 23 (CPU% | MEM | NET I/O)
+   pico CPU: 53.24%	100.4MiB / 1GiB	21.2kB / 26.3kB
+   pico MEM: 51.08%	125.2MiB / 1GiB	15.4kB / 11.9kB
+-- /health (estatísticas do cache)
+{"status":"ok","silver_acessivel":true,"edicoes":[2022,2023,2024],"ambiente_referencia":"bench-docker","cache":{"tamanho_maximo":0,"entradas":0,"acertos":0,"falhas":0}}
+-- docker logs (últimas 4 linhas)
+INFO:     172.17.0.1:52724 - "POST /v1/analise HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52734 - "POST /v1/analise HTTP/1.1" 200 OK
+INFO:     172.17.0.1:52752 - "POST /v1/analise HTTP/1.1" 200 OK
+INFO:     172.17.0.1:32814 - "GET /health HTTP/1.1" 200 OK
+
+################ DEPOIS — com cache LRU (RADAR_CACHE_TAMANHO=256) ################
+-- docker stats em repouso
+NAME          CPU %     MEM USAGE / LIMIT   NET I/O
+radar-bench   0.16%     44.34MiB / 1GiB     3.84kB / 1.03kB
+== DEPOIS — com cache LRU | alvo http://127.0.0.1:18000 | POST /v1/analise
+   consulta: {"edicao": 2023, "area": "mt", "nota": 650, "recorte": {"filtros": {"renda_familiar": "B", "tipo_escola": "2"}}}
+   exec 1: HTTP 200 |    511.2 ms | X-Cache: MISS
+   exec 2: HTTP 200 |      1.6 ms | X-Cache: HIT
+   exec 3: HTTP 200 |      1.5 ms | X-Cache: HIT
+   exec 4: HTTP 200 |      1.6 ms | X-Cache: HIT
+   exec 5: HTTP 200 |      2.0 ms | X-Cache: HIT
+   sequencial: média 103.6 ms | mediana 1.6 ms | 1ª 511.2 ms | demais (média) 1.7 ms
+   rajada 50 reqs / 10 threads: 3.39 s (14.7 req/s) | média 676.9 ms | p95 3178.9 ms | máx 3278.2 ms | HTTP {200: 50} | HITs 46
+-- docker stats durante o benchmark (pico de CPU e de memória)
+   amostras: 1 (CPU% | MEM | NET I/O)
+   pico CPU: 50.96%	84.78MiB / 1GiB	16.3kB / 17.7kB
+   pico MEM: 50.96%	84.78MiB / 1GiB	16.3kB / 17.7kB
+-- /health (estatísticas do cache)
+{"status":"ok","silver_acessivel":true,"edicoes":[2022,2023,2024],"ambiente_referencia":"bench-docker","cache":{"tamanho_maximo":256,"entradas":5,"acertos":50,"falhas":5}}
+-- docker logs (últimas 4 linhas)
+INFO:     172.17.0.1:39632 - "POST /v1/analise HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39628 - "POST /v1/analise HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39620 - "POST /v1/analise HTTP/1.1" 200 OK
+INFO:     172.17.0.1:39646 - "GET /health HTTP/1.1" 200 OK
