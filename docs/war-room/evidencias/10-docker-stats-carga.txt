@@ -1,0 +1,28 @@
+# Item 5 — docker stats (repouso x rajada) (2026-12-14T16:18:47-03:00)
+## Repouso
+$ docker stats --no-stream radar-api
+CONTAINER ID   NAME        CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O     PIDS
+787b17c51a2c   radar-api   0.17%     52.47MiB / 1GiB     5.12%     15.7kB / 1.03kB   17.6MB / 0B   6
+
+## Durante a rajada (TOTAL=3000 para durar o suficiente para a coleta)
+$ docker stats --no-stream radar-api
+CONTAINER ID   NAME        CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O     PIDS
+787b17c51a2c   radar-api   50.08%    86.4MiB / 1GiB      8.44%     41.1kB / 25.4kB   30.2MB / 0B   16
+
+Alvo: http://127.0.0.1:8000 | 3000 reqs / 10 threads em 15.09s (198.8 req/s)
+Status HTTP: {200: 1800, 404: 600, 422: 600}
+Faixas: {'2xx': 1800, '4xx': 1200, '5xx': 0, 'falha': 0}
+Media: 50.2 ms | p95: 164.3 ms | Max: 4269.3 ms
+
+## Rajada oficial do roteiro (200 requisições / 10 threads)
+$ python3 ops/war-room/teste_carga_obs.py http://127.0.0.1:8000
+Alvo: http://127.0.0.1:8000 | 200 reqs / 10 threads em 0.55s (361.3 req/s)
+Status HTTP: {200: 120, 404: 40, 422: 40}
+Faixas: {'2xx': 120, '4xx': 80, '5xx': 0, 'falha': 0}
+Media: 27.2 ms | p95: 130.4 ms | Max: 240.8 ms
+
+## Pós-rajada
+$ docker stats --no-stream radar-api
+CONTAINER ID   NAME        CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O   PIDS
+787b17c51a2c   radar-api   0.16%     73.88MiB / 1GiB     7.21%     1.88MB / 2.76MB   33MB / 0B   15
+

@@ -1,0 +1,67 @@
+# Radar ENEM — execução local com segregação de rede (Operação Blindagem, Itens 1 e 2).
+#
+#   docker compose up -d --build
+#   Site: http://127.0.0.1:8080   API: http://127.0.0.1:8000/health
+#
+# Decisões de segurança:
+# - Portas publicadas só em 127.0.0.1: nada fica acessível a partir da rede local.
+# - A API é pública por design (o navegador chama VITE_API_URL direto), mas os
+#   dados (silver) ficam montados somente leitura e nunca são expostos como serviço.
+# - Não há banco de dados: a camada silver é Parquet lido pelo DuckDB embutido.
+#   Se um banco/cache for adicionado, ele entra SÓ na rede `interna`
+#   (internal: true) e SEM bloco `ports:`.
+# - Contêineres com sistema de arquivos read-only e sem capabilities (cap_drop ALL);
+#   limites de memória/CPU evitam que um pico derrube o host. Os processos já rodam
+#   como usuário não-root (uid 1001 / nginx-unprivileged).
+# - `security_opt: no-new-privileges` NÃO é usado: no Docker instalado via snap, o
+#   AppArmor do snap faz o exec falhar com "operation not permitted" (exit 255,
+#   contêiner em loop de restart). Achado da War Room; em Docker Engine via apt,
+#   pode ser religado.
+#
+# Sem a silver real? Gere uma sintética: python3 ops/war-room/gerar_silver_sintetica.py
+
+name: radar-enem
+
+services:
+  api:
+    build: ./api
+    container_name: radar-api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RADAR_SILVER_ROOT: /data/silver
+      RADAR_CORS_ORIGENS: http://127.0.0.1:8080,http://localhost:8080
+    volumes:
+      - ./data/silver:/data/silver:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    networks: [front, interna]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 0.5
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://127.0.0.1:8000
+    container_name: radar-web
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [front]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
+    cap_drop: [ALL]
+    mem_limit: 256m
+    cpus: 0.25
+    depends_on: [api]
+    restart: unless-stopped
+
+networks:
+  front: {}
+  interna:
+    internal: true # sem saída para a internet e sem portas publicadas

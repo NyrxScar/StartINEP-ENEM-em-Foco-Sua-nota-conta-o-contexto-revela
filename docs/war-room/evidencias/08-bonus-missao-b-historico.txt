@@ -1,0 +1,22 @@
+$ echo "DB_PASSWORD=SenhaFicticia#2026" > config.env && git add config.env && git commit -m "config inicial"
+$ echo "DB_PASSWORD=" > config.env && git commit -am "remove senha"
+
+$ cat config.env   # arquivo atual parece limpo
+DB_PASSWORD=
+
+$ git log -p --all | grep SenhaFicticia   # mas a senha continua no histórico
+-DB_PASSWORD=SenhaFicticia#2026
++DB_PASSWORD=SenhaFicticia#2026
+
+$ echo "SenhaFicticia#2026==>***REMOVIDA***" > ../subs.txt && git filter-repo --replace-text ../subs.txt --force
+Repacking your repo and cleaning out old unneeded objects
+Completely finished after 0.06 seconds.
+
+$ git reflog expire --expire=now --all && git gc --prune=now --aggressive
+
+$ git log -p --all | grep -c SenhaFicticia   # esperado: 0
+0
+$ git log -p --all | grep DB_PASSWORD
+-DB_PASSWORD=***REMOVIDA***
++DB_PASSWORD=
++DB_PASSWORD=***REMOVIDA***

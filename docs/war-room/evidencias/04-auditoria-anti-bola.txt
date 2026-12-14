@@ -1,0 +1,26 @@
+# Auditoria anti-BOLA (OWASP API1) — 2026-12-14T15:26:16-03:00
+## Rotas declaradas no código (api/src/radar_api/app.py)
+367:    @app.get("/health", tags=["operacao"])
+392:    @app.post("/v1/analise", response_model=ResultadoAnalise, tags=["analise"])
+430:    @app.post("/v1/exploracao", response_model=ResultadoExploracao, tags=["analise"])
+467:    @app.post("/v1/comparacao", response_model=ResultadoComparacao, tags=["analise"])
+516:    @app.get("/v1/edicoes", response_model=list[InfoEdicao], tags=["catalogo"])
+562:    @app.get(
+563:        "/v1/edicoes/{edicao}/capacidade",
+591:    @app.post("/v1/ml/inferencia", response_model=SaidaML, tags=["ml"])
+
+## Sondagem da API pública (sem autenticação)
+200  /docs
+200  /redoc
+200  /openapi.json
+404  /admin
+404  /debug
+404  /export
+404  /dump
+404  /v1/admin
+404  /.env
+404  /data/silver
+
+## Correção aplicada: RADAR_DOCS_HABILITADO=false -> /docs, /redoc e /openapi.json passam a 404
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+7 passed, 1 warning in 1.16s

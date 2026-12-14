@@ -1,0 +1,12 @@
+#!/bin/sh
+# Barreira shift-left: bloqueia commits que contenham segredos nos arquivos staged.
+# Instalação: git config core.hooksPath .githooks
+if command -v gitleaks >/dev/null 2>&1; then
+  exec gitleaks protect --staged --redact --verbose
+elif command -v docker >/dev/null 2>&1; then
+  exec docker run --rm -v "$(git rev-parse --show-toplevel):/repo" -w /repo \
+    zricethezav/gitleaks:latest protect --staged --redact --verbose --source=/repo
+else
+  echo "ERRO: gitleaks (ou docker) não encontrado. Instale para poder commitar." >&2
+  exit 1
+fi

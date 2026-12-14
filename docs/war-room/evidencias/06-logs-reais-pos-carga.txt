@@ -1,0 +1,56 @@
+# docker logs --tail 50 equivalente: últimas 50 linhas do log do uvicorn após a rajada
+INFO:     127.0.0.1:59176 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59072 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59114 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59134 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59082 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59182 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59220 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59168 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59226 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59156 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59120 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59262 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59210 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59276 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59254 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59188 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59300 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59158 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59308 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59196 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59286 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59340 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59234 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59238 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59280 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59344 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59380 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59324 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59394 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59334 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59426 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59428 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59364 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59284 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59458 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59420 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59346 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59464 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59410 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59504 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:59448 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59354 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59436 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59416 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59432 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59516 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:59332 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59494 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59476 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59490 - "GET /v1/edicoes HTTP/1.1" 200 OK
+
+# Contagem por status no log da rajada
+    120 " 200
+     40 " 404
+     40 " 422
