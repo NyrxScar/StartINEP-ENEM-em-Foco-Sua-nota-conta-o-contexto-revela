@@ -12,6 +12,10 @@
 #   (internal: true) e SEM bloco `ports:`.
 # - Contêineres com sistema de arquivos read-only, sem capabilities e sem
 #   escalada de privilégio; limites de memória/CPU evitam que um pico derrube o host.
+#
+# Sem a silver real? Gere uma sintética: python3 ops/war-room/gerar_silver_sintetica.py
+
+name: radar-enem
 
 services:
   api:

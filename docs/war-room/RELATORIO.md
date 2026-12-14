@@ -55,13 +55,14 @@ Evidência: [03](evidencias/03-portas-e-isolamento.txt).
 
 ### Item 4 — Matriz IAM (menor privilégio)
 
-Nenhum integrante usa a conta root/Owner da assinatura no dia a dia. A coluna **Responsável** deve ser preenchida pela equipe.
+Nenhum integrante usa a conta root/Owner da assinatura no dia a dia. Equipe: Nyrx, Pedro Silva, Benvenutti e Gabriel Xavier.
 
 | Identidade / Papel | Responsável | Recursos autorizados | Acesso mínimo (Azure RBAC) | Negado explicitamente |
 |---|---|---|---|---|
-| Admin / Ops | *(equipe)* | Assinatura, ACR, Container Apps, segredos | `Contributor` no `rg-radar-enem`; `AcrPush` | Apagar ou alterar dados brutos do ENEM (lock `CanNotDelete`) |
-| Dev Backend | *(equipe)* | Repositório GitHub, logs | Push em branch (PR obrigatório na `main`); `Reader` + `Log Analytics Reader` | Acesso direto à silver de produção e aos segredos (`.azure-deploy-vars.sh`) |
-| Eng. de Dados | *(equipe)* | Camadas raw/bronze e silver | `Storage Blob/File Data Contributor` só no storage de dados | Alterar firewall, RBAC/IAM ou billing |
+| Admin / Ops | Nyrx | Assinatura, ACR, Container Apps, segredos | `Contributor` no `rg-radar-enem`; `AcrPush` | Apagar ou alterar dados brutos do ENEM (lock `CanNotDelete`) |
+| Dev Backend | Pedro Silva | Repositório GitHub, logs | Push em branch (PR obrigatório na `main`); `Reader` + `Log Analytics Reader` | Acesso direto à silver de produção e aos segredos (`.azure-deploy-vars.sh`) |
+| Eng. de Dados | Benvenutti | Camadas raw/bronze e silver | `Storage Blob/File Data Contributor` só no storage de dados | Alterar firewall, RBAC/IAM ou billing |
+| SRE / FinOps | Gabriel Xavier | Monitoramento, alertas, custos e budget | `Monitoring Contributor` + `Cost Management Contributor` | Criar, alterar ou apagar recursos de computação e dados |
 | App Service Account (`radar-api`, managed identity) | Serviço automatizado | Silver (somente leitura) | `Storage File Data Reader`; contêiner com usuário não-root e FS read-only | `DROP`/`DELETE`/`UPDATE` (a silver é montada `:ro`) e escrita em disco |
 
 **Regra de Deny explícito** ([politica-deny-explicito.json](politica-deny-explicito.json), 10 linhas, no formato de política IAM):
@@ -166,10 +167,16 @@ Total estimado hoje: ~US$ 22/mês, ou seja, o crédito de US$ 100 do Azure for S
 
 ---
 
+## Bônus — Missão B (histórico Git)
+
+Num repositório de teste, uma senha fictícia foi commitada e removida no commit seguinte. O `git log -p` provou que ela continuava recuperável. Depois de `git filter-repo --replace-text` e `git gc --prune=now --aggressive`, restaram 0 ocorrências. Evidência: [08](evidencias/08-bonus-missao-b-historico.txt).
+
+## PDF de entrega
+
+[Radar_ENEM_Operacao_Blindagem_War_Room.pdf](Radar_ENEM_Operacao_Blindagem_War_Room.pdf), gerado por `python3 ops/war-room/gerar_pdf.py`.
+
 ## Pendências que só a equipe pode fazer
 
-1. **Prints:** gerar os prints a partir dos arquivos de [`evidencias/`](evidencias/) ou repetindo os comandos do RUNBOOK no próprio terminal.
-2. **Matriz IAM:** preencher a coluna *Responsável*.
-3. **Commits individuais:** cada integrante faz ao menos um commit próprio (Tabela de Contribuição Individual).
-4. **Produção:** aplicar `RADAR_DOCS_HABILITADO=false`, apagar o storage órfão e criar o budget (comandos no RUNBOOK). Isso exige `az login` com a conta do grupo.
-5. **Docker:** rodar `docker compose up` e os comandos `docker stats`/`history`/`network inspect` numa máquina com Docker, se o professor exigir a saída literal do Docker.
+1. **Etapas com Docker:** rodar `bash ops/war-room/war_room_docker.sh`. O script faz o `docker compose up`, `ps`/`network inspect`/`history`, `docker stats` + carga + `logs`, as falhas A/B/C + OOM e a Missão A (WrongSecrets), e depois regenera o PDF com as evidências 09–13.
+2. **Commits individuais:** cada integrante faz ao menos um commit próprio (Tabela de Contribuição Individual).
+3. **Produção:** aplicar `RADAR_DOCS_HABILITADO=false`, apagar o storage órfão e criar o budget (comandos no RUNBOOK). Isso exige `az login` com a conta do grupo.
