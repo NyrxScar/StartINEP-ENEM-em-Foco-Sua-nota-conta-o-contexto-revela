@@ -1,0 +1,80 @@
+################ FALHA A — Queda de rede (docker network disconnect) ################
+[1. Detectar] 16:19:06 curl -i http://127.0.0.1:8000/health -> HTTP 000
+
+[2. Investigar]
+$ docker ps -a --filter name=radar-api --format table {{.Names}}\t{{.Status}}
+NAMES       STATUS
+radar-api   Up 21 seconds (healthy)
+
+$ docker logs --tail 5 radar-api
+INFO:     172.18.0.1:59236 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59210 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59078 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59350 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59296 - "GET /v1/edicoes HTTP/1.1" 200 OK
+
+$ docker inspect --format '{{.State.Status}} | OOM={{.State.OOMKilled}} | Exit={{.State.ExitCode}}' radar-api
+running | OOM=false | Exit=0
+
+$ docker inspect radar-api --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}} {{end}}'
+radar-enem_interna 
+
+[3. Causa raiz] contêiner running e saudável por dentro, mas fora da rede radar-enem_front: sem rota para a porta publicada.
+[4. Recuperar] docker network connect radar-enem_front radar-api
+[5. Validar] 16:19:07 /health -> HTTP 200 | MTTR: 0.7s
+
+################ FALHA B — Congelamento (docker pause) ################
+[1. Detectar] 16:19:07 curl -i http://127.0.0.1:8000/health -> HTTP 000 (000 = timeout)
+
+[2. Investigar]
+$ docker ps -a --filter name=radar-api --format table {{.Names}}\t{{.Status}}
+NAMES       STATUS
+radar-api   Up 25 seconds (Paused)
+
+$ docker logs --tail 5 radar-api
+INFO:     172.18.0.1:59078 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59350 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59296 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59384 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59388 - "GET /health HTTP/1.1" 200 OK
+
+$ docker inspect --format '{{.State.Status}} | OOM={{.State.OOMKilled}} | Exit={{.State.ExitCode}}' radar-api
+paused | OOM=false | Exit=0
+
+[3. Causa raiz] State.Status=paused: processo congelado pelo cgroup freezer, não caído.
+[4. Recuperar] docker unpause radar-api
+[5. Validar] 16:19:10 /health -> HTTP 200 | MTTR: 3.4s
+
+################ FALHA C — Crash (docker stop) ################
+[1. Detectar] 16:19:11 curl -i http://127.0.0.1:8000/health -> HTTP 000 (000 = conexão recusada)
+
+[2. Investigar]
+$ docker ps -a --filter name=radar-api --format table {{.Names}}\t{{.Status}}
+NAMES       STATUS
+radar-api   Exited (0) Less than a second ago
+
+$ docker logs --tail 5 radar-api
+INFO:     172.18.0.1:59410 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1]
+
+$ docker inspect --format '{{.State.Status}} | OOM={{.State.OOMKilled}} | Exit={{.State.ExitCode}}' radar-api
+exited | OOM=false | Exit=0
+
+[3. Causa raiz] State.Status=exited, OOMKilled=false: parada do processo, não falta de memória.
+[4. Recuperar] docker start radar-api
+[5. Validar] 16:19:14 /health -> HTTP 200 | MTTR: 3.1s
+
+################ FALHA C' — Falta de memória (cópia com --memory=32m) ################
+$ docker run -d --name radar-api-oom --memory=32m --memory-swap=32m -v /home/nyrx/dev/Nyrx/StartINEP-ENEM-em-Foco-Sua-nota-conta-o-contexto-revela/data/silver:/data/silver:ro radar-enem-api
+373c9d3e2b97133649cad886c47c4bdbc2f5a82a10b17205a7a37cf70eef7588
+
+$ docker inspect --format '{{.State.Status}} | OOM={{.State.OOMKilled}} | Exit={{.State.ExitCode}}' radar-api-oom
+exited | OOM=true | Exit=137
+
+$ docker logs --tail 5 radar-api-oom
+
+-> OOM=true / Exit=137 confirma morte por falta de memória; 32 MiB não comportam Python + DuckDB (~120 MiB medidos).
+   Se Status=running, o kernel ainda não matou o processo: compare com o RSS do docker stats.

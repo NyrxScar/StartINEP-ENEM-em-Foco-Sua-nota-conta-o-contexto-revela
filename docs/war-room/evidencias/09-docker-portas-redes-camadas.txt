@@ -1,0 +1,39 @@
+# Itens 1 e 2 — auditoria em execução (2026-12-14T16:18:47-03:00)
+$ docker ps --format table {{.Names}}\t{{.Status}}\t{{.Ports}}
+NAMES       STATUS                            PORTS
+radar-web   Up 2 seconds (health: starting)   127.0.0.1:8080->8080/tcp
+radar-api   Up 2 seconds (health: starting)   127.0.0.1:8000->8000/tcp
+
+$ docker network ls --filter name=radar-enem
+NETWORK ID     NAME                 DRIVER    SCOPE
+d8689875c2f5   radar-enem_front     bridge    local
+fe4d230206b2   radar-enem_interna   bridge    local
+
+$ docker network inspect radar-enem_interna --format 'Internal={{.Internal}}'
+Internal=true
+
+$ docker inspect radar-api --format '{{json .NetworkSettings.Ports}}'
+{"8000/tcp":[{"HostIp":"127.0.0.1","HostPort":"8000"}]}
+
+
+$ docker inspect radar-api --format 'User={{.Config.User}} ReadOnly={{.HostConfig.ReadonlyRootfs}} CapDrop={{.HostConfig.CapDrop}} Mem={{.HostConfig.Memory}}'
+User=radar ReadOnly=true CapDrop=[ALL] Mem=1073741824
+
+$ docker history --no-trunc radar-enem-api | grep -iE "pass|secret|key|token|env"
+HEALTHCHECK {Test:[CMD python -c import os,sys,http.client as h; c=h.HTTPConnection('127.0.0.1', int(os.environ.get('PORT','8000')), timeout=4); c.request('GET','/health'); sys.exit(0 if c.getresponse
+COPY /opt/venv /opt/venv # buildkit
+ENV RADAR_SILVER_ROOT=/data/silver RADAR_LIMIAR_AGREGACAO=25 RADAR_ML_HABILITADO=false RADAR_TIMEOUT_CONSULTA_S=30 RADAR_AMBIENTE_REFERENCIA=container PORT=8000
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH=/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RUN /bin/sh -c set -eux;   savedAptMark="$(apt-mark showmanual)";  apt-get update;  apt-get install -y --no-install-recommends   dpkg-dev   g++   gcc   gnupg   libbluetooth-dev   libbz2-dev   libc6-de
+ENV PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c
+ENV PYTHON_VERSION=3.12.16
+ENV GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305
+ENV LANG=C.UTF-8
+ENV PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+-> só variáveis de configuração (PYTHON*, RADAR_*, PORT, PATH): nenhuma credencial nas camadas.
+
+$ teste negativo nas portas de banco/cache (esperado: BLOQUEADO)
+porta 5432: BLOQUEADO (OK)
+porta 3306: BLOQUEADO (OK)
+porta 6379: BLOQUEADO (OK)
+porta 27017: BLOQUEADO (OK)

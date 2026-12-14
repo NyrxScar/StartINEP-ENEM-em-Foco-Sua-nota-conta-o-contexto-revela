@@ -3,7 +3,7 @@
 Relatório da atividade prática (Bloco 1, Itens 1 a 7 — EaD 4 e EaD 5).
 Execução: 14/12/2026. Todas as saídas brutas estão em [`evidencias/`](evidencias/).
 
-**Ambiente usado.** A máquina de execução não tinha Docker. Por isso:
+**Ambiente usado.** A primeira rodada foi feita sem Docker (evidências 05–07, com psutil e sinais de processo). A segunda rodada usou **Docker real** (`ops/war-room/war_room_docker.sh`, evidências 09–13). Detalhes da primeira rodada:
 
 - Os testes de segurança de código (gitleaks, hook, `.env`) rodaram no repositório real.
 - Os testes de carga rodaram em dois alvos: a **API pública no Azure**, que é o ambiente real, e a **API local** (uvicorn) sobre uma camada silver sintética de 121.500 registros (3 edições × 27 UFs × 1.500 linhas). O alvo local foi necessário porque `docker stats` não alcança o Azure.
@@ -49,7 +49,8 @@ O Radar ENEM **não tem banco de dados nem cache**. A camada silver é um conjun
   - limites de memória e CPU.
 - Teste negativo nas portas 5432, 3306, 6379 e 27017: **BLOQUEADO (OK)** em todas.
 - Dockerfiles: nenhuma instrução `ENV`/`ARG` com `pass|secret|key|token`. A API roda como usuário `radar` (uid 1001) e o web como `nginx-unprivileged`.
-- **Pendente da equipe:** confirmar o `docker compose config` e o `docker network inspect` numa máquina com Docker, e rodar `docker history` na imagem `radar-api-comdados:v2`.
+- **Em execução (Docker):** `docker ps` mostra as portas só em `127.0.0.1`; a rede `radar-enem_interna` tem `Internal=true`; a API roda com `User=radar ReadOnly=true CapDrop=[ALL]`; e o `docker history` não tem credenciais. Evidência: [09](evidencias/09-docker-portas-redes-camadas.txt).
+- **Achado:** no Docker instalado via snap, `security_opt: no-new-privileges` deixava os contêineres em loop de restart (exit 255, "operation not permitted"). A opção foi removida do compose, com o motivo comentado.
 
 Evidência: [03](evidencias/03-portas-e-isolamento.txt).
 
@@ -167,6 +168,29 @@ Total estimado hoje: ~US$ 22/mês, ou seja, o crédito de US$ 100 do Azure for S
 
 ---
 
+## Rodada com Docker (evidências 09–13)
+
+**docker stats** (radar-api com `cpus: 0.5` e `mem_limit: 1g`, os mesmos limites do Azure):
+
+| Métrica | Repouso | Durante a rajada | Diagnóstico |
+|---|---|---|---|
+| CPU | 0,17% | **50,08%** | Bate no teto de 0,5 vCPU: a CPU limita o throughput |
+| Memória | 52,5 MiB / 1 GiB | 86,4 MiB / 1 GiB | Folga de mais de 10×: memória superdimensionada |
+| NET I/O | 15,7 kB / 1,03 kB | 41,1 kB / 25,4 kB | Proporcional às requisições |
+| Latência média / p95 | — | 27,2 / 130,4 ms (200 reqs) | Com CPU limitada, o throughput cai de 423 para ~199 req/s |
+| HTTP 2xx / 4xx / 5xx | — | 120 / 80 / 0 | Todos visíveis no `docker logs` (1.922 × 200, 640 × 404, 640 × 422) |
+
+**Caos com contêineres reais:**
+
+| Falha | Prova | MTTR |
+|---|---|---|
+| A — `docker network disconnect` | `running (healthy)`, mas só na rede `radar-enem_interna`; `/health` → 000 | 0,7 s |
+| B — `docker pause` | `Up (Paused)`; inspect: `paused` | 3,4 s |
+| C — `docker stop` | `Exited (0)`, `OOM=false`, log com "Shutting down" | 3,1 s |
+| C' — `--memory=32m` | **`OOM=true`, `Exit=137`** | — |
+
+**Bônus — Missão A (WrongSecrets):** foram extraídos 3 segredos: `argBasedPassword` (build-arg nas camadas, via `docker history`), `DOCKER_ENV_PASSWORD` e `WRONGSECRETS_MCP_SECRET` (ENV, via `docker exec env`). Evidência: [13](evidencias/13-bonus-missao-a-wrongsecrets.txt).
+
 ## Bônus — Missão B (histórico Git)
 
 Num repositório de teste, uma senha fictícia foi commitada e removida no commit seguinte. O `git log -p` provou que ela continuava recuperável. Depois de `git filter-repo --replace-text` e `git gc --prune=now --aggressive`, restaram 0 ocorrências. Evidência: [08](evidencias/08-bonus-missao-b-historico.txt).
@@ -177,6 +201,5 @@ Num repositório de teste, uma senha fictícia foi commitada e removida no commi
 
 ## Pendências que só a equipe pode fazer
 
-1. **Etapas com Docker:** rodar `bash ops/war-room/war_room_docker.sh`. O script faz o `docker compose up`, `ps`/`network inspect`/`history`, `docker stats` + carga + `logs`, as falhas A/B/C + OOM e a Missão A (WrongSecrets), e depois regenera o PDF com as evidências 09–13.
-2. **Commits individuais:** cada integrante faz ao menos um commit próprio (Tabela de Contribuição Individual).
-3. **Produção:** aplicar `RADAR_DOCS_HABILITADO=false`, apagar o storage órfão e criar o budget (comandos no RUNBOOK). Isso exige `az login` com a conta do grupo.
+1. **Commits individuais:** cada integrante faz ao menos um commit próprio na branch `war-room-blindagem` (Tabela de Contribuição Individual).
+2. **Produção:** aplicar `RADAR_DOCS_HABILITADO=false`, apagar o storage órfão e criar o budget (comandos no RUNBOOK). Isso exige `az login` com a conta do grupo.

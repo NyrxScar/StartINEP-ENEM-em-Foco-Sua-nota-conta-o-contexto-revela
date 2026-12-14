@@ -15,6 +15,10 @@ FRONT=radar-enem_front
 URL=http://127.0.0.1:8000
 mkdir -p "$E"
 
+# O Docker instalado via snap não consegue escrever direto num arquivo redirecionado
+# (confinamento AppArmor: a saída sai vazia). Passar por um pipe resolve.
+docker() { command docker "$@" 2>&1 | cat; return "${PIPESTATUS[0]}"; }
+
 cmd() { echo "\$ $*"; "$@" 2>&1; echo; }
 hc() { curl -s -o /dev/null -w "%{http_code}" --max-time 3 "$URL/health"; }
 agora() { date +%s.%N; }

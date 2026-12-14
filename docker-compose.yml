@@ -10,8 +10,13 @@
 # - Não há banco de dados: a camada silver é Parquet lido pelo DuckDB embutido.
 #   Se um banco/cache for adicionado, ele entra SÓ na rede `interna`
 #   (internal: true) e SEM bloco `ports:`.
-# - Contêineres com sistema de arquivos read-only, sem capabilities e sem
-#   escalada de privilégio; limites de memória/CPU evitam que um pico derrube o host.
+# - Contêineres com sistema de arquivos read-only e sem capabilities (cap_drop ALL);
+#   limites de memória/CPU evitam que um pico derrube o host. Os processos já rodam
+#   como usuário não-root (uid 1001 / nginx-unprivileged).
+# - `security_opt: no-new-privileges` NÃO é usado: no Docker instalado via snap, o
+#   AppArmor do snap faz o exec falhar com "operation not permitted" (exit 255,
+#   contêiner em loop de restart). Achado da War Room; em Docker Engine via apt,
+#   pode ser religado.
 #
 # Sem a silver real? Gere uma sintética: python3 ops/war-room/gerar_silver_sintetica.py
 
@@ -35,7 +40,6 @@ services:
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
     mem_limit: 1g
     cpus: 0.5
     restart: unless-stopped
@@ -52,7 +56,6 @@ services:
     read_only: true
     tmpfs: [/tmp, /var/cache/nginx]
     cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
     mem_limit: 256m
     cpus: 0.25
     depends_on: [api]

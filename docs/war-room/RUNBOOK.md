@@ -17,7 +17,7 @@ docker run --rm -v "$(pwd):/repo" zricethezav/gitleaks:latest detect --source=/r
 git check-ignore -v .env
 
 # Portas e redes dos contêineres
-docker compose up -d --build
+docker compose up -d --build        # Docker via snap: use `sg docker -c "..."` se o grupo ainda não valer na sessão
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 docker network inspect $(basename "$PWD" | tr 'A-Z' 'a-z')_interna --format '{{.Internal}}'   # esperado: true
 docker history --no-trunc radar-api-comdados:v2 | grep -iE "pass|secret|key|token"           # esperado: vazio

@@ -251,6 +251,16 @@ s.append(p("* Limite configurado para a API no Azure e no docker-compose (1 GiB)
 s += terminal(ev("05-carga-local-metricas.txt"), "Evidência 05 — linha de base, rajada e saída do teste_carga_obs.py (API local).")
 s += terminal(ev("06-logs-reais-pos-carga.txt"), "Evidência 06 — logs reais pós-rajada (equivalente a docker logs --tail 50).", max_linhas=30)
 if DOCKER:
+    s.append(KeepTogether([p("<b>Comparativo docker stats</b> (contêiner radar-api com cpus: 0.5 e mem_limit: 1g, iguais ao Azure)", P), tabela([
+        ["Métrica", "Repouso", "Durante a rajada", "Diagnóstico técnico"],
+        ["CPU (%)", "0,17%", "50,08%", "<b>Bate no teto de 0,5 vCPU</b>: a CPU limita o throughput"],
+        ["Memória (usada / limite)", "52,5 MiB / 1 GiB (5,1%)", "86,4 MiB / 1 GiB (8,4%)", "Folga de mais de 10×: a memória está superdimensionada"],
+        ["NET I/O", "15,7 kB / 1,03 kB", "41,1 kB / 25,4 kB (1,88 MB / 2,76 MB no fim)", "Proporcional às requisições"],
+        ["Latência média / p95", "—", "27,2 / 130,4 ms (200 reqs) • 50,2 / 164,3 ms (3.000 reqs)", "Com CPU limitada, o p95 sobe ~2× em relação ao processo sem limite"],
+        ["HTTP 2xx / 4xx / 5xx", "—", "120 / 80 / 0 (200 reqs) • 1.800 / 1.200 / 0 (3.000)", "Todos os erros aparecem no docker logs (evid. 11)"],
+    ], [3.4 * cm, 3.4 * cm, 5.2 * cm, 5.4 * cm])]))
+    s.append(p("O contêiner limitado a 0,5 vCPU cai de 423 para ~199 req/s sob carga sustentada. É o mesmo gargalo visto no Azure, "
+               "o que confirma o diagnóstico da tabela FinOps: escalar horizontalmente, não aumentar memória.", CAP))
     s += terminal(ev("10-docker-stats-carga.txt"), "Evidência 10 — docker stats em repouso, durante e após a rajada (contêiner radar-api).")
     s += terminal(ev("11-docker-logs.txt"), "Evidência 11 — docker logs --tail 50 radar-api.", max_linhas=40)
 s.append(p("<b>Produção (Azure Container Apps, southafricanorth).</b> Com 200 requisições e 10 threads, houve "
@@ -272,6 +282,16 @@ s.append(p("O MTTR foi medido num exercício automatizado; numa escala humana, e
            "A falha D mostra por que reiniciar no escuro não resolve: o contêiner voltaria a responder 503.", CAP))
 s += terminal(ev("07-chaos-engineering.txt"), "Evidência 07 — relatório de incidente das falhas B, C e D.")
 if DOCKER:
+    s.append(KeepTogether([p("<b>Rodada com contêineres reais</b> (evidência 12)", P), tabela([
+        ["Falha", "Sintoma", "Evidência que provou a causa", "Recuperação", "MTTR"],
+        ["A — Rede (network disconnect)", "/health → HTTP 000", "Status <i>running (healthy)</i>, mas só na rede radar-enem_interna", "docker network connect", "0,7 s"],
+        ["B — Congelamento (docker pause)", "/health → timeout", "docker ps: <i>Up (Paused)</i>; inspect: paused", "docker unpause", "3,4 s"],
+        ["C — Crash (docker stop)", "Conexão recusada", "Exited (0), OOM=false, log com “Shutting down”", "docker start", "3,1 s"],
+        ["C' — OOM (--memory=32m)", "Contêiner morre na subida", "<b>OOM=true | Exit=137</b>", "Limite ≥ 256 MiB (uso real ~86 MiB)", "—"],
+    ], [3.6 * cm, 2.8 * cm, 5.0 * cm, 3.8 * cm, 2.2 * cm])]))
+    s.append(p("Achado extra: no Docker instalado via snap, <i>security_opt: no-new-privileges</i> fazia os contêineres entrarem em loop "
+               "de restart (exit 255, “operation not permitted”). A opção foi removida do compose e o motivo ficou documentado; "
+               "cap_drop ALL, read_only e usuário não-root continuam ativos.", CAP))
     s += terminal(ev("12-docker-chaos.txt"), "Evidência 12 — falhas A (rede), B (pause), C (stop) e OOM com --memory=32m em contêineres, com MTTR.")
 
 s.append(KeepTogether([p("Item 6 — Alerta operacional", H2), tabela([
@@ -310,8 +330,12 @@ s.append(p("Num repositório de teste separado, uma senha fictícia foi commitad
 s += terminal(ev("08-bonus-missao-b-historico.txt"), "Evidência 08 — senha recuperável antes e eliminada depois.")
 if BONUS_A:
     s.append(p("Desafio bônus — Missão A: OWASP WrongSecrets", H2))
-    s.append(p("Os segredos foram extraídos das camadas da imagem, das variáveis de ambiente e do histórico de shell; "
-               "os valores aparecem mascarados no relatório."))
+    s.append(p("Foram extraídos <b>3 segredos</b>, contra 2 exigidos:<br/>"
+               "• <b>argBasedPassword</b>, gravado como build-arg nas camadas (docker history);<br/>"
+               "• <b>DOCKER_ENV_PASSWORD</b>, definido como ENV da imagem (docker exec env);<br/>"
+               "• <b>WRONGSECRETS_MCP_SECRET</b>, também no ambiente.<br/>"
+               "O histórico de shell não continha segredos. Os valores longos aparecem mascarados. Lição para o Radar ENEM: "
+               "nada sensível em ARG/ENV, por isso os Dockerfiles do projeto só definem configuração (evidência 09)."))
     s += terminal(ev("13-bonus-missao-a-wrongsecrets.txt"), "Evidência 13 — segredos escondidos encontrados no contêiner vulnerável.")
 
 s.append(p("Pendências da equipe", H1))

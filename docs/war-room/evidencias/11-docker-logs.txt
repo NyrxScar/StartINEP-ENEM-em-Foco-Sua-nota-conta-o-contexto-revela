@@ -1,0 +1,56 @@
+$ docker logs --tail 50 radar-api
+INFO:     172.18.0.1:59010 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:58974 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59012 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:59000 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:58784 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59056 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:59058 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:59046 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:58892 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59024 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59086 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59094 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:58644 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59092 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:59070 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:58866 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59142 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:59146 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:59126 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59174 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:58946 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59160 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59180 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:59110 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59150 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59224 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:59226 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:59194 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59222 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59250 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:59266 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:59238 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59230 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59304 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59280 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59310 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:59322 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:58988 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59338 - "GET /health HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59364 - "GET /v1/edicoes/2023/capacidade HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59374 - "GET /rota-inexistente-404 HTTP/1.1" 404 Not Found
+INFO:     172.18.0.1:59382 - "GET /v1/edicoes/abc/capacidade HTTP/1.1" 422 Unprocessable Entity
+INFO:     172.18.0.1:59034 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59158 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59118 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59236 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59210 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59078 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59350 - "GET /v1/edicoes HTTP/1.1" 200 OK
+INFO:     172.18.0.1:59296 - "GET /v1/edicoes HTTP/1.1" 200 OK
+
+# Contagem por status em todo o log
+   1922 " 200
+    640 " 404
+    640 " 422

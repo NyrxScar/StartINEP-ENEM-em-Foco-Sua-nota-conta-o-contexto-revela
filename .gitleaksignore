@@ -1,0 +1,4 @@
+# Falsos positivos revisados manualmente (gitleaks). Cada linha exige justificativa.
+# ENV GPG_KEY da imagem base oficial python:3.12: é a impressão digital PÚBLICA da chave
+# GPG do release manager do Python (usada para verificar o tarball), não um segredo.
+docs/war-room/evidencias/09-docker-portas-redes-camadas.txt:generic-api-key:30
