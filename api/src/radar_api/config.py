@@ -67,6 +67,9 @@ class Config(BaseSettings):
     # RADAR_DOCS_HABILITADO — expoe /docs, /redoc e /openapi.json. Ligado por
     # padrao (desenvolvimento); em producao use false para nao publicar o esquema.
     docs_habilitado: bool = True
+    # RADAR_CACHE_TAMANHO — entradas do cache LRU de resultados analiticos
+    # (Incremento 6). 0 desliga o cache. A silver e imutavel por processo.
+    cache_tamanho: int = 256
     # RADAR_CORS_ORIGENS — origens permitidas para requisicoes cross-origin
     # do navegador (lista separada por virgula). O padrao cobre o frontend
     # Vite em desenvolvimento: 5173 (`npm run dev`) e 4173 (`npm run preview`),

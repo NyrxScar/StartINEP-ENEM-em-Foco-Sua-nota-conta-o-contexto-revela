@@ -39,6 +39,7 @@
 #   RADAR_ML_ARTEFATO        caminho do artefato do Modelo_ML (opcional)
 #   RADAR_TIMEOUT_CONSULTA_S timeout de consulta em segundos (padrao 30 — Req 6.3)
 #   RADAR_AMBIENTE_REFERENCIA rotulo do ambiente de referencia (Req 6.3)
+#   RADAR_CACHE_TAMANHO      entradas do cache LRU de resultados (padrao 256; 0 desliga)
 #   PORT                     porta HTTP do uvicorn (padrao 8000)
 #
 # Os defaults abaixo replicam os de `radar_api.config.Config`, exceto

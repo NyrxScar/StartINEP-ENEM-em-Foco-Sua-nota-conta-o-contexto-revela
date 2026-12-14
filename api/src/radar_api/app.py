@@ -64,12 +64,13 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from radar_api.cache import CacheResultados
 from radar_api.catalogo import Catalogo, InfoEdicao
 from radar_api.config import Config, carregar_config
 from radar_api.erros import (
@@ -347,6 +348,14 @@ def criar_app(config: Config | None = None) -> FastAPI:
     )
     app.state.config = config_efetiva
     app.state.catalogo = Catalogo(config_efetiva)
+    cache = CacheResultados(config_efetiva.cache_tamanho)
+    app.state.cache = cache
+
+    def _com_cache(rota: str, requisicao: Any, response: Response, calcular: Any) -> Any:
+        valor, acerto = cache.obter_ou_calcular(CacheResultados.chave(rota, requisicao), calcular)
+        if cache.habilitado:
+            response.headers["X-Cache"] = "HIT" if acerto else "MISS"
+        return valor
 
     app.add_exception_handler(ErroRadar, _tratar_erro_radar)
     app.add_exception_handler(RequestValidationError, _tratar_erro_validacao)
@@ -386,11 +395,14 @@ def criar_app(config: Config | None = None) -> FastAPI:
             "silver_acessivel": acessivel,
             "edicoes": edicoes,
             "ambiente_referencia": config.ambiente_referencia,
+            "cache": cache.estatisticas(),
         }
         return JSONResponse(status_code=200 if acessivel else 503, content=corpo)
 
     @app.post("/v1/analise", response_model=ResultadoAnalise, tags=["analise"])
-    def post_analise(requisicao: RequisicaoAnalise, catalogo: CatalogoInjetado) -> ResultadoAnalise:
+    def post_analise(
+        requisicao: RequisicaoAnalise, catalogo: CatalogoInjetado, response: Response
+    ) -> ResultadoAnalise:
         """Distribuicao + Percentil de uma nota dentro de um Recorte (Req 1.1).
 
         A validacao de entrada e **declarativa** (pydantic): ``nota`` fora de
@@ -417,19 +429,25 @@ def criar_app(config: Config | None = None) -> FastAPI:
         Returns:
             O :class:`~radar_api.modelos.ResultadoAnalise` da Edicao consultada.
         """
-        capacidade = catalogo.capacidade(requisicao.edicao)
-        verificar_capacidade_recorte(catalogo, requisicao.edicao, capacidade, requisicao.recorte)
-        return analisar(
-            catalogo,
-            requisicao.edicao,
-            requisicao.area,
-            requisicao.nota,
-            requisicao.recorte,
-        )
+
+        def calcular() -> ResultadoAnalise:
+            capacidade = catalogo.capacidade(requisicao.edicao)
+            verificar_capacidade_recorte(
+                catalogo, requisicao.edicao, capacidade, requisicao.recorte
+            )
+            return analisar(
+                catalogo,
+                requisicao.edicao,
+                requisicao.area,
+                requisicao.nota,
+                requisicao.recorte,
+            )
+
+        return _com_cache("/v1/analise", requisicao, response, calcular)
 
     @app.post("/v1/exploracao", response_model=ResultadoExploracao, tags=["analise"])
     def post_exploracao(
-        requisicao: RequisicaoExploracao, catalogo: CatalogoInjetado
+        requisicao: RequisicaoExploracao, catalogo: CatalogoInjetado, response: Response
     ) -> ResultadoExploracao:
         """Uma Area quebrada por todos os valores de uma Dimensao (Req 2.2).
 
@@ -456,17 +474,22 @@ def criar_app(config: Config | None = None) -> FastAPI:
         Returns:
             O :class:`~radar_api.modelos.ResultadoExploracao` da Edicao.
         """
-        return explorar(
-            catalogo,
-            requisicao.edicao,
-            requisicao.area,
-            requisicao.dimensao,
-            requisicao.recorte,
+        return _com_cache(
+            "/v1/exploracao",
+            requisicao,
+            response,
+            lambda: explorar(
+                catalogo,
+                requisicao.edicao,
+                requisicao.area,
+                requisicao.dimensao,
+                requisicao.recorte,
+            ),
         )
 
     @app.post("/v1/comparacao", response_model=ResultadoComparacao, tags=["analise"])
     def post_comparacao(
-        requisicao: RequisicaoComparacao, catalogo: CatalogoInjetado
+        requisicao: RequisicaoComparacao, catalogo: CatalogoInjetado, response: Response
     ) -> ResultadoComparacao:
         """Distribuicao + Percentil da mesma nota por Edicao elegivel (Req 3.1).
 
@@ -505,12 +528,17 @@ def criar_app(config: Config | None = None) -> FastAPI:
         Returns:
             O :class:`~radar_api.modelos.ResultadoComparacao` das Edicoes pedidas.
         """
-        return comparar(
-            catalogo,
-            requisicao.edicoes,
-            requisicao.area,
-            requisicao.nota,
-            requisicao.recorte,
+        return _com_cache(
+            "/v1/comparacao",
+            requisicao,
+            response,
+            lambda: comparar(
+                catalogo,
+                requisicao.edicoes,
+                requisicao.area,
+                requisicao.nota,
+                requisicao.recorte,
+            ),
         )
 
     @app.get("/v1/edicoes", response_model=list[InfoEdicao], tags=["catalogo"])
