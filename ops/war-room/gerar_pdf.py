@@ -136,15 +136,23 @@ s += [p("SENAI/SC • COMPUTAÇÃO EM NUVEM (4ª FASE CDIA) • PROJETO INTEGRAD
       Spacer(1, 4), p("Operação Blindagem &amp; War Room — Radar ENEM", TITULO),
       p("Segurança, IAM, gestão de segredos, observabilidade, resposta a incidentes e FinOps • Bloco 1 (Itens 1 a 7) — EaD 4 e EaD 5"),
       Spacer(1, 6)]
+def link(url, texto=None):
+    return f'<link href="{url}" color="#0B4A8B"><u>{texto or url}</u></link>'
+
+
+BRANCH = "war-room-blindagem"
+URL_PR = URL_REPO + "/pull/2"
+URL_TREE = f"{URL_REPO}/tree/{BRANCH}/docs/war-room"
 s.append(tabela([
     ["Campo", "Valor"],
     ["Equipe", EQUIPE],
-    ["Repositório", URL_REPO],
-    ["URL pública (site)", URL_SITE],
-    ["URL pública (API)", URL_API + "/health"],
-    ["Execução", "14/12/2026 — branch <b>war-room-blindagem</b>"],
-    ["Evidências brutas", "docs/war-room/evidencias/ (saídas de terminal reproduzidas neste PDF)"],
-], [4 * cm, 13.4 * cm]))
+    ["Repositório (GitHub)", link(URL_REPO)],
+    ["Pull Request da entrega", link(URL_PR)],
+    ["Relatório, RUNBOOK e evidências", link(URL_TREE)],
+    ["URL pública (site)", link(URL_SITE)],
+    ["URL pública (API)", link(URL_API + "/health")],
+    ["Execução", f"14/12/2026 — branch <b>{BRANCH}</b>"],
+], [4.6 * cm, 12.8 * cm]))
 s.append(Spacer(1, 8))
 if DOCKER:
     s.append(p("<b>Ambiente de execução.</b> Os testes de segurança rodaram sobre o repositório real. A carga rodou contra a "
@@ -336,6 +344,29 @@ if BONUS_A:
                "O histórico de shell não continha segredos. Os valores longos aparecem mascarados. Lição para o Radar ENEM: "
                "nada sensível em ARG/ENV, por isso os Dockerfiles do projeto só definem configuração (evidência 09)."))
     s += terminal(ev("13-bonus-missao-a-wrongsecrets.txt"), "Evidência 13 — segredos escondidos encontrados no contêiner vulnerável.")
+
+import subprocess  # noqa: E402
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(RAIZ), *args], capture_output=True, text=True).stdout
+
+
+commits = []
+for bloco in git("log", f"main..{BRANCH}", "--reverse", "--format=@@%H|%h|%ad|%an|%s", "--date=format:%d/%m/%Y %H:%M", "--shortstat").split("@@")[1:]:
+    cab, _, resto = bloco.partition("\n")
+    full, curto, data, autor, msg = cab.split("|", 4)
+    stat = " ".join(resto.split()).replace(" files changed", " arquivos").replace(" file changed", " arquivo") \
+        .replace(" insertions(+)", " +").replace(" insertion(+)", " +").replace(" deletions(-)", " −").replace(" deletion(-)", " −")
+    commits.append([link(f"{URL_REPO}/commit/{full}", curto), data, autor, msg.replace("&", "&amp;"), stat])
+total_nyrx = sum(1 for a in git("log", "--all", "--format=%an").splitlines() if "nyrx" in a.lower())
+
+s.append(p("Contribuição individual", H1))
+s.append(p(f"Commits da Operação Blindagem &amp; War Room na branch <b>{BRANCH}</b> ({link(URL_PR, 'PR #2')}). "
+           f"Cada hash é um link para o commit no GitHub. No histórico completo do repositório, Nyrx (NyrxScar) soma "
+           f"<b>{total_nyrx} commits</b>."))
+s.append(tabela([["Commit", "Data", "Autor", "Mensagem", "Alterações"]] + commits,
+                [1.7 * cm, 2.6 * cm, 2.1 * cm, 7.4 * cm, 3.6 * cm]))
+s.append(p("Lista gerada do git no momento da geração deste PDF. O commit que publica esta versão do PDF aparece no PR.", CAP))
 
 s.append(p("Próximos passos recomendados (produção)", H1))
 s.append(p("As medidas abaixo vêm dos achados desta operação. Os comandos estão no RUNBOOK.md (§3–4) e são aplicados "
