@@ -130,6 +130,22 @@ def contribuicao() -> list[list[str]]:
     ]
 
 
+def versoes() -> str:
+    """Tabela das tags de versão por incremento (git tag anotada)."""
+    linhas = []
+    for l in git("tag", "-l", "inc*", "--sort=creatordate", "--format=%(refname:short)|%(contents:subject)").splitlines():
+        nome, desc = l.split("|", 1)
+        c = git("rev-list", "-n", "1", nome).strip()
+        data = git("show", "-s", "--format=%ad", "--date=format:%d/%m/%Y", c).strip()
+        linhas.append([a(f"{URL_REPO}/tree/{nome}", nome), a(f"{URL_REPO}/commit/{c}", c[:7]), data, esc(desc)])
+    final = git("rev-list", "-n", "1", "entrega-final").strip() if git("tag", "-l", "entrega-final").strip() else ""
+    linhas.sort(key=lambda r: r[0])
+    linhas.append([a(f"{URL_REPO}/tree/entrega-final", "entrega-final"),
+                   a(f"{URL_REPO}/commit/{final}", final[:7]) if final else "merge do PR #4",
+                   "14/12/2026", "Versão entregue: este PDF, RUNBOOK e evidências 14–19 na <code>main</code>"])
+    return tabela(["Tag", "Commit", "Data", "Conteúdo"], linhas, "peq")
+
+
 # ----------------------------------------------------------------------------- diagramas
 def svg_arquitetura(spof: bool = False) -> str:
     def caixa(x, y, w, h, titulo, linhas=(), cor="#e8f1fb", borda="#1f4e79", tit_cor="#0b2a4a"):
@@ -166,7 +182,7 @@ def svg_arquitetura(spof: bool = False) -> str:
     # plataforma
     s.append(caixa(175, 300, 150, 70, "ACR radarenem2026", ["registry privado (Basic)", "tags vN imutáveis", "= backup da silver"], cor="#e8f1fb"))
     s.append(caixa(345, 300, 190, 70, "Log Analytics", ["stdout/stderr dos contêineres", "logs de sistema (restart/OOM)", "retenção 30 dias"], cor="#e8f1fb"))
-    s.append(caixa(555, 300, 178, 70, "Monitor + Cost Mgmt", ["sonda /health · alerta p95/5xx", "budget US$ 25 (70/90/100%)"], cor="#e8f1fb"))
+    s.append(caixa(555, 300, 178, 70, "Monitor + Cost Mgmt", ["sonda /health · alerta p95/5xx", "saldo do crédito · budget proposto"], cor="#e8f1fb"))
     # setas (polilinhas por corredores livres, sem cruzar caixas)
     def poly(pts, rot="", lx=0, ly=0, dash=False):
         d = ' stroke-dasharray="4 3"' if dash else ""
@@ -277,7 +293,7 @@ def montar() -> str:
     p.append(tabela(["#", "Item", "Status", "#", "Item", "Status"],
                     [[f'<a href="#item{st[i][0]}">{st[i][0]}</a>', st[i][1], st[i][2], f'<a href="#item{st[i + 9][0]}">{st[i + 9][0]}</a>', st[i + 9][1], st[i + 9][2]] for i in range(9)], "resumo"))
     p.append(f"""<p class="nota">Material de apoio no repositório: {arq('RUNBOOK.md')} (operação), {arq('docs/war-room/RELATORIO.md')} (Operação Blindagem &amp; War Room — EaD 4 e 5),
-{arq('DEPLOY_AZURE.md')} (deploy), {arq('docs/war-room/evidencias', 'evidências 01–13')} e {arq('docs/entrega-final/evidencias', 'evidências 14–18')} (saídas brutas de comandos).</p>""")
+{arq('DEPLOY_AZURE.md')} (deploy), {arq('docs/war-room/evidencias', 'evidências 01–13')} e {arq('docs/entrega-final/evidencias', 'evidências 14–19')} (saídas brutas de comandos).</p>""")
 
     # ------------------------------------------------------------------ BLOCO 1
     p.append('<h2 class="quebra">Bloco 1 — Segurança, Redes e Observabilidade (Incrementos 4 e 5 · EaD 4 e 5)</h2>')
@@ -300,7 +316,7 @@ def montar() -> str:
 <pre>{esc(chr(10).join(l for l in (RAIZ / "docker-compose.yml").read_text().splitlines() if re.search(r"^  [a-z]+:$|^    (volumes|ports|networks|read_only|cap_drop|internal):|^      - ([.]/data|.127)", l)))}</pre>
 {ev(EV / "15-disponibilidade-externa.txt", 17, 22)}
 {ev(EV_WR / "03-portas-e-isolamento.txt", 1, 17)}
-<p class="nota">Pendência identificada: o Storage Account criado no Passo 3 do deploy (Azure Files) ficou <b>órfão</b>, porque o ambiente <i>express</i> não monta volumes e a silver foi para a imagem. Ele é removido pelo plano do item 18.</p>"""))
+<p class="nota">Pendência identificada: o Storage Account criado no Passo 3 do deploy (Azure Files) ficou <b>órfão</b>, porque o ambiente <i>express</i> não monta volumes e a silver foi para a imagem. No inventário do item 18 (evidência 18) ele já não aparece: o grupo de recursos não tem nenhuma conta de armazenamento.</p>"""))
 
     p.append(item(3, "Zero credenciais no repositório", "✔ atendido", f"""
 <p>Auditoria refeita em {hoje} sobre <b>todas as branches</b> e sobre a árvore de trabalho com os arquivos desta entrega. O hook {arq('.githooks/pre-commit')} roda <code>gitleaks protect --staged</code> e bloqueia commits com segredo; a prova de fogo está na evidência 02. O arquivo <code>.env</code> está no <code>.gitignore</code>, e o {arq('.env.example')} traz só os nomes das variáveis.</p>
@@ -319,12 +335,12 @@ def montar() -> str:
 ], "peq")}
 <p><b>Plano de correção das pendências da auditoria</b> (os comandos estão em {arq('ops/entrega-final/aplicar_producao.sh')} e no {arq('RUNBOOK.md')}):</p>
 {tabela(["#", "Pendência encontrada", "Risco", "Correção", "Responsável", "Situação"], [
-    ["P1", "<code>/docs</code>, <code>/redoc</code> e <code>/openapi.json</code> públicos em produção (evidência 15)", "Médio: expõe o esquema completo da API", "Código pronto (<code>RADAR_DOCS_HABILITADO=false</code>, 7 testes); aplicar a variável no Container App", "Admin/Ops", "Correção no código; aplicar no Azure"],
+    ["P1", "<code>/docs</code>, <code>/redoc</code> e <code>/openapi.json</code> públicos em produção (evidência 15)", "Médio: expõe o esquema completo da API", "<code>RADAR_DOCS_HABILITADO=false</code> (7 testes) aplicado no Container App", "Admin/Ops", "<b>Resolvido</b>: as três rotas respondem 404 (evidências 18 e 19)"],
     ["P2", "Credencial <i>admin</i> do ACR usada no pull e no workflow", "Médio: uma senha com push e pull", "Trocar por token de escopo (<code>az acr token create --scope-map _repositories_pull</code>) para o app e <code>_repositories_push</code> para o CI", "Admin/Ops", "Planejado"],
-    ["P3", "Storage Account órfão com chave de acesso", "Baixo/custo", "Apagar (item 18)", "Admin/Ops", "Script pronto"],
+    ["P3", "Storage Account órfão com chave de acesso", "Baixo/custo", "Apagar (item 18)", "Admin/Ops", "<b>Resolvido</b>: nenhuma conta no inventário (evidência 18)"],
     ["P4", "Hook <code>pre-commit</code> depende de cada clone ativar <code>core.hooksPath</code>", "Médio", "Ativado neste clone durante a auditoria; cada integrante roda <code>git config core.hooksPath .githooks</code>; gitleaks também no CI", "Todos", "Em andamento"],
     ["P5", "Benvenutti e Gabriel Xavier sem contas atribuídas no Azure", "Baixo: sem acesso, o trabalho concentra no Admin", "Convidar como usuários convidados com os papéis acima (nunca Owner)", "Admin/Ops", "Planejado"],
-    ["P6", "Exclusão acidental do grupo de recursos", "Alto", "Lock <code>CanNotDelete</code> no <code>rg-radar-enem</code>", "Admin/Ops", "Script pronto"],
+    ["P6", "Exclusão acidental do grupo de recursos", "Alto", "Lock <code>CanNotDelete</code> no <code>rg-radar-enem</code>", "Admin/Ops", "<b>Resolvido</b>: lock <code>nao-apagar-dados</code> ativo (evidência 18)"],
 ], "peq")}
 <p class="nota">Política de Deny explícito no formato IAM: {arq('docs/war-room/politica-deny-explicito.json')}. Auditoria anti-BOLA (OWASP API1): evidência {arq('docs/war-room/evidencias/04-auditoria-anti-bola.txt', '04')}.</p>"""))
 
@@ -362,16 +378,16 @@ def montar() -> str:
 
     p.append(item(7, "Planilha de custos e controle de ociosidade (EaD 5)", "✔ atendido", f"""
 <p>Estimativa mensal (30 dias) em preço de tabela USD do Azure Container Apps (Consumption): vCPU ativa US$ 0,000024/s, ociosa US$ 0,000003/s, memória US$ 0,000003/GiB·s, com franquia mensal grátis de 180 mil vCPU·s e 360 mil GiB·s. Crédito disponível: US$ 100 (Azure for Students).</p>
-{tabela(["Serviço / recurso", "Config.", "Hoje (min-replicas 1)", "Depois das medidas", "Risco de cobrança inesperada", "Contenção"], [
-    ["radar-api (Container Apps)", "0,5 vCPU / 1 GiB", "~US$ 11,7 ocioso · até US$ 38,9 se ativo 24/7", "~US$ 0 (escala a zero, dentro da franquia)", "<b>Alto</b>: réplica mínima cobra 24/7", "min 0 / max 4; cache reduz CPU por consulta"],
-    ["radar-web (Container Apps)", "0,25 vCPU / 0,5 GiB", "~US$ 5,8 ocioso", "~US$ 0", "Alto: nginx 24/7 para arquivos estáticos", "min 0 ou Static Web Apps Free"],
+{tabela(["Serviço / recurso", "Config.", "Deploy original (min-replicas 1)", "Atual (evidência 18)", "Risco de cobrança inesperada", "Contenção"], [
+    ["radar-api (Container Apps)", "0,5 vCPU / 1 GiB", "~US$ 11,7 ocioso · até US$ 38,9 se ativo 24/7", "~US$ 0 (min 0 / max 4 aplicado; escala a zero dentro da franquia)", "<b>Alto</b>: réplica mínima cobra 24/7", "min 0 / max 4; cache reduz CPU por consulta"],
+    ["radar-web (Container Apps)", "0,25 vCPU / 0,5 GiB", "~US$ 5,8 ocioso", "~US$ 0 (min 0 / max 2 aplicado)", "Alto: nginx 24/7 para arquivos estáticos", "min 0 ou Static Web Apps Free"],
     ["Container Registry", "Basic, 10 GB", "~US$ 5,0", "~US$ 5,0", "Médio: tags antigas acumulam", "Manter 2 tags por repositório"],
-    ["Storage Account (órfão)", "Standard LRS", "&lt; US$ 1", "US$ 0 (apagado)", "Órfão: nunca usado", "Apagar"],
+    ["Storage Account (órfão)", "Standard LRS", "&lt; US$ 1", "US$ 0 (não existe mais)", "Órfão: nunca usado", "Removido"],
     ["Log Analytics", "Pay-as-you-go", "~US$ 0 (5 GB/mês grátis)", "~US$ 0", "Baixo; cresce com logs verbosos", "Retenção de 30 dias; sem corpo de requisição"],
     ["Egress de rede", "—", "~US$ 0 (100 GB/mês grátis)", "~US$ 0", "Baixo: respostas de poucos kB", "—"],
-    ["<b>Total</b>", "", "<b>~US$ 22/mês</b> (crédito dura ~4,5 meses)", "<b>~US$ 5–6/mês</b> (~17 meses)", "", "Budget US$ 25: alertas em 70/90/100%"],
+    ["<b>Total</b>", "", "<b>~US$ 22/mês</b> (crédito dura ~4,5 meses)", "<b>~US$ 5–6/mês</b> (~17 meses)", "", "Budget proposto: US$ 25 com alertas em 70/90/100%*"],
 ], "peq")}
-<p class="nota">Detalhes e veredito de dimensionamento: {arq('docs/war-room/RELATORIO.md')} (Item 7). O cache do Incremento 6 reduz a CPU gasta por consulta repetida de ~280 ms para ~2 ms (item 12), o que mantém o consumo dentro da franquia mesmo com mais tráfego.</p>"""))
+<p class="nota">* O budget não aparece no inventário (<code>az consumption budget list</code> vazio, evidência 18): a assinatura Azure for Students não oferece budgets pela CLI. O controle é feito pelo saldo em <i>Microsoft Azure Sponsorships</i>, revisado toda semana pelo SRE/FinOps, e pela escala a zero, que já está aplicada. Detalhes e veredito de dimensionamento: {arq('docs/war-room/RELATORIO.md')} (Item 7). O cache do Incremento 6 reduz a CPU gasta por consulta repetida de ~280 ms para ~2 ms (item 12), o que mantém o consumo dentro da franquia mesmo com mais tráfego.</p>"""))
 
     # ------------------------------------------------------------------ BLOCO 2
     p.append('<h2 class="quebra">Bloco 2 — Disponibilidade, Desempenho e Otimização (Incremento 6 · EaD 6)</h2>')
@@ -384,7 +400,7 @@ def montar() -> str:
     ["4", "<b>ACR</b> Basic (sem geo-replicação)", "Sem pull: novas réplicas não sobem (as que estão rodando continuam)", "Cópia da imagem em segundo registry gratuito (GHCR) para DR", "US$ 0 (GHCR) vs. Premium US$ 50/mês", "<b>GHCR como reserva</b>"],
     ["5", "<b>GitHub Actions</b> e conta única do Admin com <code>az login</code>", "Sem atualização de dados nem deploy", "2º integrante com papel de deploy; workflow documentado", "US$ 0", "<b>Adotar</b>"],
     ["6", "<b>Fonte INEP</b> (portal externo)", "Sem ingestão de edição nova; o app continua no ar", "Manifesto SHA-256 + silver versionada; nada depende do INEP em tempo real", "US$ 0", "Aceito"],
-    ["7", "<b>Assinatura estudante</b> (crédito de US$ 100)", "Crédito esgotado → todos os recursos param", "Budget com alertas + escala a zero (item 7)", "US$ 0", "<b>Adotado</b>"],
+    ["7", "<b>Assinatura estudante</b> (crédito de US$ 100)", "Crédito esgotado → todos os recursos param", "Escala a zero (aplicada) + acompanhamento do saldo; budget onde a assinatura permitir (item 7)", "US$ 0", "<b>Adotado em parte</b>"],
 ], "peq")}
 <p><b>Balanceamento e zonas.</b> O ingress do Container Apps já distribui carga entre réplicas, e o ambiente pode ser criado com zona redundante. Para um serviço somente leitura, sem estado e com dados reprodutíveis, o maior ganho por real gasto é: escala horizontal sob demanda + região próxima ao usuário + rollback rápido. Multi-região ativa-ativa custaria mais que toda a infraestrutura atual para proteger contra um evento raro, então foi descartada.</p>"""))
 
@@ -429,7 +445,9 @@ def montar() -> str:
     ["Erros HTTP", "0", "0", ""],
 ])}
 <p><b>Desempenho × custo.</b> Sem cache, cada consulta pesada custa ~0,28 s da réplica de 0,5 vCPU. Com 10 usuários simultâneos, a fila passa de 10 s, e a única saída seria escalar (2–4 réplicas, até ~US$ 39/mês cada se ficassem ligadas). Com o cache, consultas repetidas custam ~2 ms de CPU, e uma única réplica atende 13× mais requisições por segundo. A mesma capacidade de pico sai <b>sem custo adicional</b>: o cache usa a memória já paga (a API ocupa ~85–125 MiB de 1 GiB). O limite está no primeiro acesso a cada recorte, que continua levando ~0,5 s. Por isso a escala horizontal sob demanda continua no plano. Ela fica para recortes novos, não para repetidos.</p>
-<p><b>Revisão arquitetural final (EaD 6).</b> (1) <b>Mantido</b>: Container Apps com silver embutida, porque ela tira o armazenamento do caminho crítico e elimina um SPOF. (2) <b>Adicionado</b>: cache LRU com single-flight na API. (3) <b>Recomendado</b>: escala 0–4 por concorrência HTTP; migrar para <code>brazilsouth</code>, porque ~350 ms de RTT pesam mais que o tempo de servidor em consultas com cache; <code>RADAR_DOCS_HABILITADO=false</code>. (4) <b>Descartado por custo × benefício</b>: cache distribuído (Redis, ~US$ 16/mês) não compensa enquanto há uma réplica na maior parte do tempo; pré-calcular todos os recortes seria combinatório (11 dimensões × valores × notas); trocar a instância por uma maior seria pagar 24/7 por um pico raro.</p>
+<p><b>Revisão arquitetural final (EaD 6).</b> (1) <b>Mantido</b>: Container Apps com silver embutida, porque ela tira o armazenamento do caminho crítico e elimina um SPOF. (2) <b>Adicionado</b>: cache LRU com single-flight na API. (3) <b>Aplicado em produção</b>: escala 0–4 na API e 0–2 no site, <code>RADAR_DOCS_HABILITADO=false</code> e lock contra exclusão (evidência 18). (4) <b>Recomendado</b>: migrar para <code>brazilsouth</code>, porque ~350 ms de RTT pesam mais que o tempo de servidor em consultas com cache. (5) <b>Descartado por custo × benefício</b>: cache distribuído (Redis, ~US$ 16/mês) não compensa enquanto há uma réplica na maior parte do tempo; pré-calcular todos os recortes seria combinatório (11 dimensões × valores × notas); trocar a instância por uma maior seria pagar 24/7 por um pico raro.</p>
+<p><b>Confirmação em produção</b> (Azure, silver real, depois do deploy): a mesma consulta, num recorte ainda não consultado, levou ~820 ms após o TLS no MISS e ~400 ms nos HITs. Como ~350 ms são o RTT até a África do Sul, o tempo de servidor caiu de ~470 ms para ~50 ms. Os contadores do cache aparecem no <code>/health</code>.</p>
+{ev(EV / "19-verificacao-pos-aplicacao.txt", 14, 17)}
 {ev(EV / "14-experimento-antes-depois-docker.txt", 30, 60)}"""))
 
     # ------------------------------------------------------------------ BLOCO 3
@@ -449,8 +467,8 @@ def montar() -> str:
 </ol>
 {tabela(["Variável", "Valor em produção", "Função"], [
     ["<code>RADAR_SILVER_ROOT</code>", "/data/silver", "Raiz da silver embutida"], ["<code>RADAR_AMBIENTE_REFERENCIA</code>", "azure", "Rótulo do /health"],
-    ["<code>RADAR_LIMIAR_AGREGACAO</code>", "25", "k-anonimato"], ["<code>RADAR_CACHE_TAMANHO</code>", "256 (padrão; entra no ar com o próximo deploy da API)", "Cache do Inc. 6"],
-    ["<code>RADAR_DOCS_HABILITADO</code>", "false (pendência P1, a aplicar)", "Esconde o esquema da API"], ["<code>PORT</code>", "8000", "Porta do uvicorn"],
+    ["<code>RADAR_LIMIAR_AGREGACAO</code>", "25", "k-anonimato"], ["<code>RADAR_CACHE_TAMANHO</code>", "256 (no ar; evidência 18)", "Cache do Inc. 6"],
+    ["<code>RADAR_DOCS_HABILITADO</code>", "false (no ar; evidência 18)", "Esconde o esquema da API"], ["<code>PORT</code>", "8000", "Porta do uvicorn"],
     ["<code>VITE_API_URL</code> (build do site)", "URL da API", "Endereço chamado pelo navegador"],
 ], "peq")}"""))
 
@@ -469,7 +487,7 @@ def montar() -> str:
 {tabela(["Risco técnico", "Probabilidade / impacto", "Tratamento"], [
     ["Região distante do usuário (+350 ms)", "Certa / médio", "Migrar para brazilsouth (item 8)"],
     ["Cold start com escala a zero (8–15 s na 1ª requisição)", "Alta / baixo", "min 1 em período de avaliação; aviso no RUNBOOK"],
-    ["Crédito estudantil esgotar", "Média / alto", "Budget + alertas + escala a zero"],
+    ["Crédito estudantil esgotar", "Média / alto", "Escala a zero (aplicada) + revisão semanal do saldo"],
     ["Imagem cresce com novas edições (silver embutida)", "Média / baixo", "~30 MB por edição; revisar ao passar de 1 GB"],
     ["Bloqueios do plano estudante (<code>az acr build</code>, service principal)", "Ocorreu / médio", "Build local + push; deploy manual pelo Admin/Ops"],
     ["Mudança de schema do INEP", "Ocorreu / médio", "Contratos por edição + PR de rascunho automático"],
@@ -506,12 +524,23 @@ def montar() -> str:
 ])}
 <p>Passo a passo operacional (RUNBOOK §9): <b>detectar</b> (<code>curl /health</code>) → <b>coletar antes de reiniciar</b> (logs, réplicas) → <b>classificar pelo sintoma</b> (tabela de causa e ação) → <b>agir</b> → <b>validar</b> (<code>/health</code> 200 + consulta real) → <b>registrar MTTR</b> e causa raiz. A prática desse fluxo está nos exercícios de caos do item 5.</p>"""))
 
-    corpo18 = f"""
-<p><b>Declaração.</b> Os recursos de teste usados nesta entrega foram identificados para remoção, e o processo é reprodutível com {arq('ops/entrega-final/aplicar_producao.sh')}. O script gera o inventário antes e depois e pede confirmação antes de cada remoção. No Azure, a lista de recursos ociosos é: <b>Storage Account órfão</b> (nunca usado), <b>tags antigas no ACR</b> (mantêm-se as 2 últimas) e <b>réplicas mínimas 24/7</b> (passam para escala a zero).</p>"""
     if tem_azure:
-        corpo18 += ev(EV / "18-azure-inventario-antes.txt", 1, 30) + ev(EV / "18-azure-inventario-depois.txt", 1, 30) + img("azure-recursos.png", "Portal do Azure: recursos ativos no rg-radar-enem após a limpeza.")
+        corpo18 = f"""
+<p><b>Declaração.</b> Os recursos ociosos e de teste foram desligados ou removidos. A parte Azure foi executada com {arq('ops/entrega-final/aplicar_producao.sh')} pelo Admin/Ops em 14/12/2026, com o inventário coletado antes e depois (evidência 18). A parte local está na evidência 17.</p>
+{tabela(["Recurso", "Antes", "Depois", "Efeito"], [
+    ["radar-api: réplicas", "min 0 / max 1", "min 0 / <b>max 4</b>", "Sem custo ocioso; escala sob carga"],
+    ["radar-web: réplicas", "min 0 / max 1", "min 0 / <b>max 2</b>", "Sem custo ocioso"],
+    ["Storage Account órfão", "nenhum no grupo", "nenhum", "Já removido antes da coleta"],
+    ["ACR <code>radar-api-comdados</code>", "v1, v2, v3", "<b>v2, v3</b>", "Tag antiga removida; v2 mantida para rollback"],
+    ["ACR <code>radar-api</code> (imagem base)", "v1", "v1", "Residual: base antiga mantida pela regra das 2 últimas tags; pode ser apagada"],
+    ["Lock <code>CanNotDelete</code>", "—", "<b>nao-apagar-dados</b>", "Protege contra exclusão acidental"],
+    ["<code>RADAR_DOCS_HABILITADO</code>", "—", "<b>false</b>", "/docs, /redoc e /openapi.json → 404"],
+    ["Recursos ativos no grupo", "5", "5", "ACR, Log Analytics, ambiente, radar-api, radar-web: todos em uso"],
+], "peq")}
+{ev(EV / "18-azure-inventario-depois.txt", 1, 53)}
+{img("azure-recursos.png", "Portal do Azure: recursos ativos no rg-radar-enem após a limpeza.") if (IMG / "azure-recursos.png").exists() else ""}"""
     else:
-        corpo18 += '<div class="pend">Parte Azure ainda não executada: precisa de <code>az login</code> do Admin/Ops. Rode <code>./ops/entrega-final/aplicar_producao.sh</code>, salve o print do portal em <code>docs/entrega-final/img/azure-recursos.png</code> e gere este PDF de novo; as evidências 18 entram aqui automaticamente.</div>'
+        corpo18 = '<div class="pend">Parte Azure ainda não executada: rode <code>./ops/entrega-final/aplicar_producao.sh</code> com <code>az login</code> e gere este PDF de novo.</div>'
     if tem_local:
         corpo18 += ev(EV / "17-limpeza-recursos-locais.txt", 1, 45)
     else:
@@ -521,11 +550,13 @@ def montar() -> str:
     # ------------------------------------------------------------------ conferência final
     p.append(f"""<h2>Conferência final antes do envio</h2>
 {tabela(["Verificação", "Situação"], [
-    ["Repositório único e versões identificáveis", f"Commits por incremento no histórico; PRs #1 e #2 e a branch desta entrega; Dockerfiles, compose e {arq('RUNBOOK.md')} na raiz; gitleaks sem achados."],
+    ["Repositório único e versões identificáveis", f"Uma tag anotada por incremento (tabela abaixo) e PRs #1 a #4; Dockerfiles, compose e {arq('RUNBOOK.md')} na raiz; gitleaks sem achados."],
     ["Contribuição individual comprovada", "Tabela da página 1, gerada do <code>git log</code> com links para os commits de cada integrante: Nyrx no próprio histórico; Pedro Silva, Benvenutti e Gabriel Xavier no histórico conjunto do autor João Pedro Silva."],
     ["Evidências autossuficientes no PDF", "Cada item traz captura, saída de comando ou trecho de código; os arquivos completos estão no repositório."],
     ["Teste de disponibilidade externa", f"Feito pela internet pública em {hoje} (evidência 15): site, <code>/health</code> e consulta real com 200."],
-], "kv")}""")
+], "kv")}
+<h3>Versões identificáveis por incremento</h3>
+{versoes()}""")
     return "\n".join(p)
 
 

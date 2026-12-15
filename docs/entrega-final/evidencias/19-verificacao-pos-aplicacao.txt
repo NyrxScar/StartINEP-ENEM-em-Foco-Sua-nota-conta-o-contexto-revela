@@ -1,0 +1,20 @@
+# 19 — Verificação externa após aplicar_producao.sh (2026-12-14T21:34:41-03:00)
+
+## /health (contadores do cache já presentes = imagem com o Incremento 6 no ar)
+{"status":"ok","silver_acessivel":true,"edicoes":[2020,2021,2022,2023,2024,2025],"ambiente_referencia":"azure","cache":{"tamanho_maximo":256,"entradas":1,"acertos":2,"falhas":1}}
+
+## Pendência P1 (esperado 404)
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/docs
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/redoc
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/openapi.json
+
+## Site
+200  https://radar-web.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/
+
+## Cache em produção: mesma consulta 3 vezes (recorte novo: 2022, CN, renda C, escola pública)
+HTTP/2 200  x-cache: MISS total=1.586006s ttfb-tls=1.585908/0.762803 
+HTTP/2 200  x-cache: HIT total=1.148456s ttfb-tls=1.148333/0.749516 
+HTTP/2 200  x-cache: HIT total=1.270586s ttfb-tls=1.270488/0.863760 
+
+## /health depois
+{"status":"ok","silver_acessivel":true,"edicoes":[2020,2021,2022,2023,2024,2025],"ambiente_referencia":"azure","cache":{"tamanho_maximo":256,"entradas":2,"acertos":4,"falhas":2}}
