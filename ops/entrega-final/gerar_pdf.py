@@ -130,6 +130,22 @@ def contribuicao() -> list[list[str]]:
     ]
 
 
+def versoes() -> str:
+    """Tabela das tags de versão por incremento (git tag anotada)."""
+    linhas = []
+    for l in git("tag", "-l", "inc*", "--sort=creatordate", "--format=%(refname:short)|%(contents:subject)").splitlines():
+        nome, desc = l.split("|", 1)
+        c = git("rev-list", "-n", "1", nome).strip()
+        data = git("show", "-s", "--format=%ad", "--date=format:%d/%m/%Y", c).strip()
+        linhas.append([a(f"{URL_REPO}/tree/{nome}", nome), a(f"{URL_REPO}/commit/{c}", c[:7]), data, esc(desc)])
+    final = git("rev-list", "-n", "1", "entrega-final").strip() if git("tag", "-l", "entrega-final").strip() else ""
+    linhas.sort(key=lambda r: r[0])
+    linhas.append([a(f"{URL_REPO}/tree/entrega-final", "entrega-final"),
+                   a(f"{URL_REPO}/commit/{final}", final[:7]) if final else "merge do PR #4",
+                   "14/12/2026", "Versão entregue: este PDF, RUNBOOK e evidências 14–19 na <code>main</code>"])
+    return tabela(["Tag", "Commit", "Data", "Conteúdo"], linhas, "peq")
+
+
 # ----------------------------------------------------------------------------- diagramas
 def svg_arquitetura(spof: bool = False) -> str:
     def caixa(x, y, w, h, titulo, linhas=(), cor="#e8f1fb", borda="#1f4e79", tit_cor="#0b2a4a"):
@@ -534,11 +550,13 @@ def montar() -> str:
     # ------------------------------------------------------------------ conferência final
     p.append(f"""<h2>Conferência final antes do envio</h2>
 {tabela(["Verificação", "Situação"], [
-    ["Repositório único e versões identificáveis", f"Commits por incremento no histórico; PRs #1 e #2 e a branch desta entrega; Dockerfiles, compose e {arq('RUNBOOK.md')} na raiz; gitleaks sem achados."],
+    ["Repositório único e versões identificáveis", f"Uma tag anotada por incremento (tabela abaixo) e PRs #1 a #4; Dockerfiles, compose e {arq('RUNBOOK.md')} na raiz; gitleaks sem achados."],
     ["Contribuição individual comprovada", "Tabela da página 1, gerada do <code>git log</code> com links para os commits de cada integrante: Nyrx no próprio histórico; Pedro Silva, Benvenutti e Gabriel Xavier no histórico conjunto do autor João Pedro Silva."],
     ["Evidências autossuficientes no PDF", "Cada item traz captura, saída de comando ou trecho de código; os arquivos completos estão no repositório."],
     ["Teste de disponibilidade externa", f"Feito pela internet pública em {hoje} (evidência 15): site, <code>/health</code> e consulta real com 200."],
-], "kv")}""")
+], "kv")}
+<h3>Versões identificáveis por incremento</h3>
+{versoes()}""")
     return "\n".join(p)
 
 
