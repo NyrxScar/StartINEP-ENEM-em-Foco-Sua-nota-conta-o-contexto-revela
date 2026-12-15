@@ -94,6 +94,16 @@ testar_web() {
 
 # --- Deploy do BACKEND -------------------------------------------------------
 deploy_api() {
+  # Trava: a silver é embutida na imagem. Uma silver sintética de teste
+  # (ops/war-room/gerar_silver_sintetica.py: 3 edições, ~3 MB) não pode ir para produção.
+  local n_ed tam_mb
+  n_ed=$(find data/silver -maxdepth 1 -name 'ano=*' 2>/dev/null | wc -l)
+  tam_mb=$(du -sm data/silver 2>/dev/null | cut -f1 || echo 0)
+  if [ "$n_ed" -lt 6 ] || [ "${tam_mb:-0}" -lt 100 ]; then
+    erro "data/silver tem $n_ed edições / ${tam_mb} MB: não parece a silver real (6 edições, ~167 MB). Deploy abortado."
+    exit 1
+  fi
+
   local ver; ver=$(proxima_versao radar-api-comdados)
   info "Backend: nova versão ${ver}"
 

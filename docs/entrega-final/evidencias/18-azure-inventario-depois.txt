@@ -1,0 +1,53 @@
+# Inventário do grupo rg-radar-enem — 2026-12-14T21:27:05-03:00
+
+## Recursos ativos
+Name                       ResourceGroup    Location          Type                                      Status
+-------------------------  ---------------  ----------------  ----------------------------------------  ---------
+radarenem2026              rg-radar-enem    southafricanorth  Microsoft.ContainerRegistry/registries    Succeeded
+workspace-rgradarenemAVs3  rg-radar-enem    southafricanorth  Microsoft.OperationalInsights/workspaces  Succeeded
+env-radar-enem             rg-radar-enem    southafricanorth  Microsoft.App/managedEnvironments         Succeeded
+radar-api                  rg-radar-enem    southafricanorth  Microsoft.App/containerApps               Succeeded
+radar-web                  rg-radar-enem    southafricanorth  Microsoft.App/containerApps               Succeeded
+
+## Container Apps (imagem, réplicas, CPU/memória)
+WARNING: The behavior of this command has been altered by the following extension: containerapp
+App        Imagem                                          Cpu    Memoria    MinReplicas    MaxReplicas    Estado
+---------  ----------------------------------------------  -----  ---------  -------------  -------------  --------
+radar-api  radarenem2026.azurecr.io/radar-api-comdados:v3  0.5    1.0Gi      0              4              Running
+WARNING: The behavior of this command has been altered by the following extension: containerapp
+App        Imagem                                 Cpu    Memoria    MinReplicas    MaxReplicas    Estado
+---------  -------------------------------------  -----  ---------  -------------  -------------  --------
+radar-web  radarenem2026.azurecr.io/radar-web:v1  0.25   0.5Gi      0              2              Running
+
+## Variáveis de ambiente da API (nomes e valores não sensíveis)
+WARNING: The behavior of this command has been altered by the following extension: containerapp
+Nome                       Valor
+-------------------------  ---------------------------------------------------------------------------
+RADAR_SILVER_ROOT          /data/silver
+RADAR_AMBIENTE_REFERENCIA  azure
+PORT                       8000
+RADAR_CORS_ORIGENS         https://radar-web.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io
+RADAR_DOCS_HABILITADO      false
+RADAR_CACHE_TAMANHO        256
+
+## Tags no ACR
+radar-api: v1 
+radar-api-comdados: v2 v3 
+radar-web: v1 
+
+## Storage accounts
+
+
+## Locks
+Level         Name              ResourceGroup
+------------  ----------------  ---------------
+CanNotDelete  nao-apagar-dados  rg-radar-enem
+
+## Budgets
+WARNING: This command is in preview and under development. Reference and support levels: https://aka.ms/CLI_refstatus
+
+
+## Verificação externa
+200  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/health
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/docs
+404  https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/openapi.json

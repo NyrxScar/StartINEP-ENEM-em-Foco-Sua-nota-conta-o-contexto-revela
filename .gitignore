@@ -247,3 +247,6 @@ out/
 .azure-deploy-vars.sh
 api-app.yaml
 .docker-deploy/
+
+# HTML intermediário do PDF da entrega final (gerado por ops/entrega-final/gerar_pdf.py)
+docs/entrega-final/entrega-final.html

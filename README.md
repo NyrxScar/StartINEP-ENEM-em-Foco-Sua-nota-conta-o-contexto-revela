@@ -27,3 +27,13 @@ npm run dev
 ---
 
 > 💡 Se for a primeira vez configurando o projeto ou precisar de mais detalhes, consulte o arquivo [COMO_RODAR.md](COMO_RODAR.md).
+
+---
+
+## ☁️ Produção e operação
+
+- **Site:** https://radar-web.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io
+- **API (health check):** https://radar-api.kindbeach-0c4857e4.southafricanorth.azurecontainerapps.io/health
+- **Operação (subir, logs, monitoramento, rollback, backup):** [RUNBOOK.md](RUNBOOK.md)
+- **Entrega final de Computação em Nuvem (checklist de 18 itens):** [docs/entrega-final/](docs/entrega-final/) — PDF gerado por `python3 ops/entrega-final/gerar_pdf.py`
+- **Segurança e War Room (EaD 4 e 5):** [docs/war-room/RELATORIO.md](docs/war-room/RELATORIO.md)

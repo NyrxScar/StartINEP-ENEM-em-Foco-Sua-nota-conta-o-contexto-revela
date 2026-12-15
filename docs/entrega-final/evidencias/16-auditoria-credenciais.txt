@@ -1,0 +1,33 @@
+# 16 — Auditoria de credenciais (2026-12-14T16:51:31-03:00)
+8.30.1
+
+## Histórico completo (todas as branches)
+4:51PM INF 66 commits scanned.
+4:51PM INF scanned ~2287255 bytes (2.29 MB) in 478ms
+4:51PM INF no leaks found
+
+## Árvore de trabalho atual (inclui arquivos ainda não commitados desta entrega)
+4:51PM INF scanned ~283759185 bytes (283.76 MB) in 2.5s
+4:51PM INF no leaks found
+
+## .env e arquivos de segredo ignorados
+.gitignore:161:.env	.env
+.gitignore:247:.azure-deploy-vars.sh	.azure-deploy-vars.sh
+.gitignore:249:.docker-deploy/	.docker-deploy/config.json
+.gitignore:161:.env	api/.env
+.gitignore:239:.env.local	web/.env.local
+
+## Arquivos .env versionados (esperado: só exemplos)
+.env.example
+web/.env.example
+
+## Busca por padrões sensíveis em arquivos versionados (esperado: só nomes de variáveis/documentação)
+(fim)
+
+## Hook pre-commit versionado (ativado neste clone durante a auditoria: git config core.hooksPath .githooks)
+.githooks
+#!/bin/sh
+# Barreira shift-left: bloqueia commits que contenham segredos nos arquivos staged.
+# Instalação: git config core.hooksPath .githooks
+if command -v gitleaks >/dev/null 2>&1; then
+  exec gitleaks protect --staged --redact --verbose
